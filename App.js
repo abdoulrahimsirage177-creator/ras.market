@@ -62,11 +62,6 @@ export default function App() {
   const [productStatus, setProductStatus] = useState('');
   const [editingProduct, setEditingProduct] = useState(null);
 
-  const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState([
-    { from: 'RAS MARKET', text: 'Bienvenue sur RAS MARKET ! 👋' },
-  ]);
-
   const user = session?.user;
 
   const userRole =
@@ -515,27 +510,7 @@ export default function App() {
   }
 
   // =====================================
-  // 13. MESSAGERIE
-  // =====================================
-
-  function sendMessage() {
-    if (!message.trim()) return;
-
-    setMessages([
-      ...messages,
-      { from: 'Vous', text: message.trim() },
-    ]);
-
-    setMessage('');
-
-    showNotice(
-      'Messagerie',
-      'Message de démonstration. La messagerie réelle devra être connectée à Supabase.'
-    );
-  }
-
-  // =====================================
-  // 14. EN-TÊTE
+  // 13. EN-TÊTE
   // =====================================
 
   function Header() {
@@ -559,7 +534,7 @@ export default function App() {
   }
 
   // =====================================
-  // 15. CARTE ARTICLE
+  // 14. CARTE ARTICLE
   // =====================================
 
   function ProductCard({ item }) {
@@ -593,12 +568,12 @@ export default function App() {
   }
 
   // =====================================
-  // 16. ACCUEIL
+  // 15. ACCUEIL
   // =====================================
 
   function Home() {
     return (
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled">
         <View style={styles.banner}>
           <Text style={styles.bannerSmall}>BIENVENUE CHEZ</Text>
           <Text style={styles.bannerTitle}>RAS MARKET</Text>
@@ -619,7 +594,7 @@ export default function App() {
 
         <Text style={styles.sectionTitle}>Nos catégories</Text>
 
-        <ScrollView horizontal>
+        <ScrollView horizontal keyboardShouldPersistTaps="handled">
           {categories.map(c => (
             <TouchableOpacity
               key={c}
@@ -646,7 +621,9 @@ export default function App() {
 
         <View style={styles.productGrid}>
           {products.slice(0, 4).map(item => (
-            <ProductCard key={item.id} item={item} />
+            <React.Fragment key={item.id}>
+              {ProductCard({ item })}
+            </React.Fragment>
           ))}
         </View>
 
@@ -660,7 +637,7 @@ export default function App() {
   }
 
   // =====================================
-  // 17. BOUTIQUE
+  // 16. BOUTIQUE
   // =====================================
 
   function Shop() {
@@ -670,7 +647,7 @@ export default function App() {
     );
 
     return (
-      <ScrollView>
+      <ScrollView keyboardShouldPersistTaps="handled">
         <Text style={styles.pageTitle}>Notre boutique</Text>
 
         <TextInput
@@ -680,7 +657,7 @@ export default function App() {
           onChangeText={setSearch}
         />
 
-        <ScrollView horizontal>
+        <ScrollView horizontal keyboardShouldPersistTaps="handled">
           {categories.map(c => (
             <TouchableOpacity
               key={c}
@@ -702,7 +679,9 @@ export default function App() {
 
         <View style={styles.productGrid}>
           {filtered.map(item => (
-            <ProductCard key={item.id} item={item} />
+            <React.Fragment key={item.id}>
+              {ProductCard({ item })}
+            </React.Fragment>
           ))}
         </View>
 
@@ -714,12 +693,12 @@ export default function App() {
   }
 
   // =====================================
-  // 18. PANIER ET COMMANDE WHATSAPP
+  // 17. PANIER ET COMMANDE WHATSAPP
   // =====================================
 
   function Cart() {
     return (
-      <ScrollView>
+      <ScrollView keyboardShouldPersistTaps="handled">
         <Text style={styles.pageTitle}>Mon panier</Text>
 
         {cart.length === 0 ? (
@@ -792,60 +771,13 @@ export default function App() {
   }
 
   // =====================================
-  // 19. MESSAGERIE
-  // =====================================
-
-  function Messages() {
-    return (
-      <View style={{ flex: 1 }}>
-        <Text style={styles.pageTitle}>Messagerie</Text>
-
-        <Text style={styles.mutedText}>
-          Discute avec les vendeurs sur RAS MARKET.
-        </Text>
-
-        <ScrollView style={styles.messageArea}>
-          {messages.map((m, i) => (
-            <View
-              key={i}
-              style={[
-                styles.messageBubble,
-                m.from === 'Vous' && styles.myMessage,
-              ]}
-            >
-              <Text style={styles.messageSender}>{m.from}</Text>
-              <Text>{m.text}</Text>
-            </View>
-          ))}
-        </ScrollView>
-
-        <View style={styles.messageInputRow}>
-          <TextInput
-            style={styles.messageInput}
-            placeholder="Écrire un message..."
-            value={message}
-            onChangeText={setMessage}
-          />
-
-          <TouchableOpacity
-            style={styles.sendButton}
-            onPress={sendMessage}
-          >
-            <Text style={styles.payText}>Envoyer</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
-  }
-
-  // =====================================
-  // 20. COMPTE CLIENT OU VENDEUR
+  // 18. COMPTE CLIENT OU VENDEUR
   // =====================================
 
   function Account() {
     if (user) {
       return (
-        <ScrollView>
+        <ScrollView keyboardShouldPersistTaps="handled">
           <Text style={styles.pageTitle}>Mon compte</Text>
 
           <View style={styles.accountCard}>
@@ -991,7 +923,7 @@ export default function App() {
   }
 
   // =====================================
-  // 21. ESPACE VENDEUR
+  // 19. ESPACE VENDEUR
   // =====================================
 
   function Seller() {
@@ -1037,7 +969,7 @@ export default function App() {
     );
 
     return (
-      <ScrollView>
+      <ScrollView keyboardShouldPersistTaps="handled">
         <Text style={styles.pageTitle}>Espace vendeur</Text>
 
         <View style={styles.accountCard}>
@@ -1172,16 +1104,18 @@ export default function App() {
   }
 
   // =====================================
-  // 22. NAVIGATION
+  // 20. NAVIGATION
   // =====================================
 
+  // Les écrans sont appelés comme fonctions de rendu.
+  // Cela évite de les démonter à chaque frappe au clavier.
+
   const pages = {
-    Accueil: <Home />,
-    Boutique: <Shop />,
-    Panier: <Cart />,
-    Messages: <Messages />,
-    Compte: <Account />,
-    Vendeur: <Seller />,
+    Accueil: Home(),
+    Boutique: Shop(),
+    Panier: Cart(),
+    Compte: Account(),
+    Vendeur: Seller(),
   };
 
   if (loading) {
@@ -1197,7 +1131,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <Header />
+      {Header()}
 
       {notice !== '' && (
         <TouchableOpacity
@@ -1210,7 +1144,7 @@ export default function App() {
       )}
 
       <View style={styles.content}>
-        {pages[page] || <Home />}
+        {pages[page] || Home()}
       </View>
 
       <View style={styles.navigation}>
@@ -1218,7 +1152,6 @@ export default function App() {
           ['Accueil', '🏠'],
           ['Boutique', '🛍️'],
           ['Panier', '🛒'],
-          ['Messages', '💬'],
           ['Compte', '👤'],
           ['Vendeur', '🏪'],
         ].map(([name, emoji]) => (
@@ -1242,7 +1175,7 @@ export default function App() {
 }
 
 // =====================================
-// 23. STYLES
+// 21. STYLES
 // =====================================
 
 const styles = StyleSheet.create({
@@ -1555,53 +1488,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginVertical: 12,
     lineHeight: 21,
-  },
-
-  messageArea: {
-    flex: 1,
-    backgroundColor: COLORS.white,
-    borderRadius: 14,
-    padding: 12,
-  },
-
-  messageBubble: {
-    backgroundColor: COLORS.light,
-    padding: 12,
-    borderRadius: 12,
-    marginBottom: 10,
-    alignSelf: 'flex-start',
-    maxWidth: '85%',
-  },
-
-  myMessage: {
-    backgroundColor: '#E6CBAE',
-    alignSelf: 'flex-end',
-  },
-
-  messageSender: {
-    fontWeight: 'bold',
-    color: COLORS.brown,
-    marginBottom: 4,
-  },
-
-  messageInputRow: {
-    flexDirection: 'row',
-    marginTop: 10,
-    gap: 8,
-  },
-
-  messageInput: {
-    flex: 1,
-    backgroundColor: COLORS.white,
-    padding: 12,
-    borderRadius: 12,
-  },
-
-  sendButton: {
-    backgroundColor: COLORS.brown,
-    padding: 12,
-    borderRadius: 12,
-    justifyContent: 'center',
   },
 
   accountCard: {
