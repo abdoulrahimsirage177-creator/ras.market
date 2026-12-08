@@ -58,7 +58,13 @@ export default function App() {
   const [productName, setProductName] = useState('');
   const [productPrice, setProductPrice] = useState('');
   const [productCategory, setProductCategory] = useState('Vêtements');
-  const [productImage, setProductImage] = useState(null);
+
+  // Nouvelles fonctions : description et plusieurs photos
+  const [productDescription, setProductDescription] = useState('');
+  const [productImages, setProductImages] = useState([]);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [photoIndex, setPhotoIndex] = useState(0);
+
   const [productStatus, setProductStatus] = useState('');
   const [editingProduct, setEditingProduct] = useState(null);
 
@@ -137,13 +143,22 @@ export default function App() {
 
     const formatted = (data || [])
       .filter(p => ['Vêtements', 'Accessoires'].includes(p.category))
-      .map(p => ({
-        ...p,
-        id: String(p.id),
-        price: Number(p.price),
-        image_url: p.image_url || null,
-        emoji: p.category === 'Accessoires' ? '👜' : '👕',
-      }));
+      .map(p => {
+        const savedImages = Array.isArray(p.images) ? p.images : [];
+        const allImages = savedImages.length > 0
+          ? savedImages
+          : (p.image_url ? [p.image_url] : []);
+
+        return {
+          ...p,
+          id: String(p.id),
+          price: Number(p.price),
+          image_url: p.image_url || allImages[0] || null,
+          images: allImages,
+          description: p.description || '',
+          emoji: p.category === 'Accessoires' ? '👜' : '👕',
+        };
+      });
 
     setProducts(formatted);
   }
@@ -258,10 +273,10 @@ export default function App() {
   }
 
   // =====================================
-  // 9. SÉLECTION DE PHOTO
+  // 9. SÉLECTION DE PLUSIEURS PHOTOS
   // =====================================
 
-  async function chooseProductImage() {
+  async function chooseProductImages() {
     try {
       const permission =
         await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -276,14 +291,16 @@ export default function App() {
 
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        aspect: [1, 1],
+        allowsMultipleSelection: true,
+        selectionLimit: 8,
         quality: 0.8,
       });
 
       if (!result.canceled && result.assets?.length > 0) {
-        setProductImage(result.assets[0]);
-        setProductStatus('Photo sélectionnée.');
+        setProductImages(result.assets);
+        setProductStatus(
+          `${result.assets.length} photo(s) sélectionnée(s).`
+        );
       }
     } catch (error) {
       setProductStatus('Erreur photo : ' + error.message);
@@ -291,15 +308,13 @@ export default function App() {
   }
 
   // =====================================
-  // 10. ENVOI DE PHOTO VERS SUPABASE
+  // 10. ENVOI D'UNE PHOTO VERS SUPABASE
   // =====================================
 
-  async function uploadProductImage() {
-    if (!productImage || !user) {
+  async function uploadOneProductImage(asset) {
+    if (!asset || !user) {
       throw new Error('Photo ou utilisateur manquant.');
     }
-
-    const asset = productImage;
 
     const extension = (
       asset.fileName || asset.uri.split('.').pop() || 'jpg'
@@ -309,7 +324,8 @@ export default function App() {
       .toLowerCase()
       .replace(/[^a-z0-9]/g, '') || 'jpg';
 
-    const filePath = `${user.id}/${Date.now()}.${extension}`;
+    const filePath = `${user.id}/${Date.now()}-${Math.random()
+      .toString(36).slice(2)}.${extension}`;
 
     let fileBody;
 
@@ -319,7 +335,7 @@ export default function App() {
       const response = await fetch(asset.uri);
 
       if (!response.ok) {
-        throw new Error('Impossible de lire la photo.');
+        throw new Error('Impossible de lire une photo.');
       }
 
       fileBody = await response.arrayBuffer();
@@ -377,18 +393,39 @@ export default function App() {
     setProductStatus('Enregistrement en cours...');
 
     try {
-      let imageUrl = editingProduct?.image_url || null;
+      // Conserver les anciennes photos lors d'une modification
+      const oldImages = editingProduct
+        ? (editingProduct.images?.length
+            ? editingProduct.images
+            : (editingProduct.image_url
+                ? [editingProduct.image_url]
+                : []))
+        : [];
 
-      if (productImage) {
-        setProductStatus('Envoi de la photo...');
-        imageUrl = await uploadProductImage();
+      let newImageUrls = [];
+
+      if (productImages.length > 0) {
+        setProductStatus('Envoi des photos vers Supabase...');
+
+        for (let i = 0; i < productImages.length; i++) {
+          setProductStatus(
+            `Envoi de la photo ${i + 1} sur ${productImages.length}...`
+          );
+
+          const url = await uploadOneProductImage(productImages[i]);
+          newImageUrls.push(url);
+        }
       }
+
+      const allImages = [...oldImages, ...newImageUrls];
 
       const productData = {
         name: productName.trim(),
+        description: productDescription.trim(),
         price,
         category: productCategory,
-        image_url: imageUrl,
+        image_url: allImages[0] || null,
+        images: allImages,
       };
 
       let result;
@@ -405,7 +442,6 @@ export default function App() {
           .insert({
             ...productData,
             seller_id: user.id,
-            description: '',
           });
       }
 
@@ -415,7 +451,8 @@ export default function App() {
 
       setProductName('');
       setProductPrice('');
-      setProductImage(null);
+      setProductDescription('');
+      setProductImages([]);
       setEditingProduct(null);
 
       await loadProducts();
@@ -437,7 +474,8 @@ export default function App() {
     setProductName(product.name);
     setProductPrice(String(product.price));
     setProductCategory(product.category);
-    setProductImage(null);
+    setProductDescription(product.description || '');
+    setProductImages([]);
     setProductStatus('Modification de ton article.');
     setPage('Vendeur');
   }
@@ -446,12 +484,149 @@ export default function App() {
     setEditingProduct(null);
     setProductName('');
     setProductPrice('');
-    setProductImage(null);
+    setProductDescription('');
+    setProductImages([]);
     setProductStatus('');
   }
 
   // =====================================
-  // 12. PANIER ET COMMANDE WHATSAPP
+  // 12. FICHE DÉTAILLÉE D'UN ARTICLE
+  // =====================================
+
+  function openProductDetails(product) {
+    setSelectedProduct(product);
+    setPhotoIndex(0);
+    setPage('Details');
+  }
+
+  function ProductDetails() {
+    if (!selectedProduct) {
+      return (
+        <View>
+          <Text style={styles.empty}>Aucun article sélectionné.</Text>
+          <TouchableOpacity
+            style={styles.mainButton}
+            onPress={() => setPage('Boutique')}
+          >
+            <Text style={styles.mainButtonText}>Retour à la boutique</Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+
+    const images = selectedProduct.images?.length
+      ? selectedProduct.images
+      : (selectedProduct.image_url
+          ? [selectedProduct.image_url]
+          : []);
+
+    const currentImage = images[photoIndex];
+
+    return (
+      <ScrollView keyboardShouldPersistTaps="handled">
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => setPage('Boutique')}
+        >
+          <Text style={styles.backButtonText}>← Retour à la boutique</Text>
+        </TouchableOpacity>
+
+        <View style={styles.detailImageContainer}>
+          {currentImage ? (
+            <Image
+              source={{ uri: currentImage }}
+              style={styles.detailPhoto}
+              resizeMode="contain"
+            />
+          ) : (
+            <Text style={{ fontSize: 75 }}>
+              {selectedProduct.emoji || '👕'}
+            </Text>
+          )}
+        </View>
+
+        {images.length > 1 && (
+          <>
+            <View style={styles.galleryControls}>
+              <TouchableOpacity
+                style={styles.galleryButton}
+                onPress={() =>
+                  setPhotoIndex((photoIndex - 1 + images.length) % images.length)
+                }
+              >
+                <Text style={styles.galleryButtonText}>‹ Précédent</Text>
+              </TouchableOpacity>
+
+              <Text style={styles.galleryCounter}>
+                {photoIndex + 1} / {images.length}
+              </Text>
+
+              <TouchableOpacity
+                style={styles.galleryButton}
+                onPress={() =>
+                  setPhotoIndex((photoIndex + 1) % images.length)
+                }
+              >
+                <Text style={styles.galleryButtonText}>Suivant ›</Text>
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {images.map((uri, index) => (
+                <TouchableOpacity
+                  key={`${uri}-${index}`}
+                  onPress={() => setPhotoIndex(index)}
+                  style={[
+                    styles.thumbnailBox,
+                    photoIndex === index && styles.thumbnailActive,
+                  ]}
+                >
+                  <Image
+                    source={{ uri }}
+                    style={styles.thumbnailPhoto}
+                  />
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </>
+        )}
+
+        <View style={styles.detailCard}>
+          <Text style={styles.detailCategory}>
+            {selectedProduct.category}
+          </Text>
+
+          <Text style={styles.detailName}>
+            {selectedProduct.name}
+          </Text>
+
+          <Text style={styles.detailPrice}>
+            {money(selectedProduct.price)}
+          </Text>
+
+          <Text style={styles.detailHeading}>Description</Text>
+
+          <Text style={styles.detailDescription}>
+            {selectedProduct.description?.trim()
+              ? selectedProduct.description
+              : 'Aucune description disponible pour cet article.'}
+          </Text>
+
+          <TouchableOpacity
+            style={styles.mainButton}
+            onPress={() => addToCart(selectedProduct)}
+          >
+            <Text style={styles.mainButtonText}>
+              🛒 Ajouter au panier
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    );
+  }
+
+  // =====================================
+  // 13. PANIER
   // =====================================
 
   const total = cart.reduce(
@@ -510,7 +685,7 @@ export default function App() {
   }
 
   // =====================================
-  // 13. EN-TÊTE
+  // 14. EN-TÊTE
   // =====================================
 
   function Header() {
@@ -534,28 +709,37 @@ export default function App() {
   }
 
   // =====================================
-  // 14. CARTE ARTICLE
+  // 15. CARTE ARTICLE CLIQUABLE
   // =====================================
 
   function ProductCard({ item }) {
+    const coverImage = item.images?.[0] || item.image_url;
+
     return (
       <View style={styles.productCard}>
-        <View style={styles.productImage}>
-          {item.image_url ? (
-            <Image
-              source={{ uri: item.image_url }}
-              style={styles.productPhoto}
-              resizeMode="cover"
-            />
-          ) : (
-            <Text style={{ fontSize: 48 }}>
-              {item.emoji || '👕'}
-            </Text>
-          )}
-        </View>
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() => openProductDetails(item)}
+        >
+          <View style={styles.productImage}>
+            {coverImage ? (
+              <Image
+                source={{ uri: coverImage }}
+                style={styles.productPhoto}
+                resizeMode="cover"
+              />
+            ) : (
+              <Text style={{ fontSize: 48 }}>
+                {item.emoji || '👕'}
+              </Text>
+            )}
+          </View>
 
-        <Text style={styles.productName}>{item.name}</Text>
-        <Text style={styles.productPrice}>{money(item.price)}</Text>
+          <Text style={styles.productName}>{item.name}</Text>
+          <Text style={styles.productPrice}>{money(item.price)}</Text>
+
+          <Text style={styles.detailLink}>Voir les détails →</Text>
+        </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.addButton}
@@ -568,7 +752,7 @@ export default function App() {
   }
 
   // =====================================
-  // 15. ACCUEIL
+  // 16. ACCUEIL
   // =====================================
 
   function Home() {
@@ -637,7 +821,7 @@ export default function App() {
   }
 
   // =====================================
-  // 16. BOUTIQUE
+  // 17. BOUTIQUE
   // =====================================
 
   function Shop() {
@@ -693,7 +877,7 @@ export default function App() {
   }
 
   // =====================================
-  // 17. PANIER ET COMMANDE WHATSAPP
+  // 18. PANIER ET COMMANDE
   // =====================================
 
   function Cart() {
@@ -707,9 +891,9 @@ export default function App() {
           <>
             {cart.map(item => (
               <View key={item.id} style={styles.cartItem}>
-                {item.image_url ? (
+                {(item.images?.[0] || item.image_url) ? (
                   <Image
-                    source={{ uri: item.image_url }}
+                    source={{ uri: item.images?.[0] || item.image_url }}
                     style={styles.cartPhoto}
                   />
                 ) : (
@@ -771,7 +955,7 @@ export default function App() {
   }
 
   // =====================================
-  // 18. COMPTE CLIENT OU VENDEUR
+  // 19. COMPTE CLIENT OU VENDEUR
   // =====================================
 
   function Account() {
@@ -923,7 +1107,7 @@ export default function App() {
   }
 
   // =====================================
-  // 19. ESPACE VENDEUR
+  // 20. ESPACE VENDEUR
   // =====================================
 
   function Seller() {
@@ -967,6 +1151,14 @@ export default function App() {
     const myProducts = products.filter(
       p => p.seller_id === user.id
     );
+
+    const existingImages = editingProduct
+      ? (editingProduct.images?.length
+          ? editingProduct.images
+          : (editingProduct.image_url
+              ? [editingProduct.image_url]
+              : []))
+      : [];
 
     return (
       <ScrollView keyboardShouldPersistTaps="handled">
@@ -1016,30 +1208,66 @@ export default function App() {
           ))}
         </View>
 
-        <Text style={styles.sectionTitle}>Photo de l'article</Text>
+        <Text style={styles.sectionTitle}>Description de l'article</Text>
 
-        {productImage && (
-          <Image
-            source={{ uri: productImage.uri }}
-            style={styles.selectedPhoto}
-            resizeMode="cover"
-          />
+        <TextInput
+          style={[styles.field, styles.descriptionField]}
+          placeholder="Décris ton article : matière, taille, couleur, modèle..."
+          value={productDescription}
+          onChangeText={setProductDescription}
+          multiline
+          textAlignVertical="top"
+        />
+
+        <Text style={styles.sectionTitle}>Photos de l'article</Text>
+
+        {existingImages.length > 0 && (
+          <>
+            <Text style={styles.mutedText}>
+              Photos déjà enregistrées :
+            </Text>
+
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {existingImages.map((uri, index) => (
+                <Image
+                  key={`${uri}-${index}`}
+                  source={{ uri }}
+                  style={styles.sellerThumbnail}
+                />
+              ))}
+            </ScrollView>
+          </>
         )}
 
-        {!productImage && editingProduct?.image_url && (
-          <Image
-            source={{ uri: editingProduct.image_url }}
-            style={styles.selectedPhoto}
-            resizeMode="cover"
-          />
+        {productImages.length > 0 && (
+          <>
+            <Text style={styles.mutedText}>
+              Nouvelles photos sélectionnées :
+            </Text>
+
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {productImages.map((photo, index) => (
+                <Image
+                  key={`${photo.uri}-${index}`}
+                  source={{ uri: photo.uri }}
+                  style={styles.sellerThumbnail}
+                />
+              ))}
+            </ScrollView>
+          </>
         )}
+
+        <Text style={styles.mutedText}>
+          Tu peux sélectionner jusqu'à 8 nouvelles photos en une fois.
+          Lors d'une modification, les anciennes photos seront conservées.
+        </Text>
 
         <TouchableOpacity
           style={styles.outlineButton}
-          onPress={chooseProductImage}
+          onPress={chooseProductImages}
         >
           <Text style={styles.outlineButtonText}>
-            📷 Choisir ou changer la photo
+            📷 Sélectionner plusieurs photos
           </Text>
         </TouchableOpacity>
 
@@ -1054,7 +1282,7 @@ export default function App() {
             <Text style={styles.mainButtonText}>
               {editingProduct
                 ? 'Enregistrer les modifications'
-                : 'Ajouter l’article'}
+                : 'Publier l’article'}
             </Text>
           )}
         </TouchableOpacity>
@@ -1104,11 +1332,8 @@ export default function App() {
   }
 
   // =====================================
-  // 20. NAVIGATION
+  // 21. NAVIGATION
   // =====================================
-
-  // Les écrans sont appelés comme fonctions de rendu.
-  // Cela évite de les démonter à chaque frappe au clavier.
 
   const pages = {
     Accueil: Home(),
@@ -1116,6 +1341,7 @@ export default function App() {
     Panier: Cart(),
     Compte: Account(),
     Vendeur: Seller(),
+    Details: ProductDetails(),
   };
 
   if (loading) {
@@ -1175,7 +1401,7 @@ export default function App() {
 }
 
 // =====================================
-// 21. STYLES
+// 22. STYLES
 // =====================================
 
 const styles = StyleSheet.create({
@@ -1365,6 +1591,13 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
+  detailLink: {
+    color: COLORS.muted,
+    fontSize: 11,
+    marginTop: 7,
+    fontWeight: '600',
+  },
+
   addButton: {
     backgroundColor: COLORS.brown,
     padding: 9,
@@ -1385,6 +1618,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 12,
     color: COLORS.dark,
+  },
+
+  descriptionField: {
+    minHeight: 110,
+    textAlignVertical: 'top',
   },
 
   empty: {
@@ -1504,6 +1742,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     marginBottom: 12,
+    marginTop: 12,
   },
 
   mainButtonText: {
@@ -1573,5 +1812,127 @@ const styles = StyleSheet.create({
   navActive: {
     color: COLORS.brown,
     fontWeight: '900',
+  },
+
+  // Styles de la fiche détaillée
+  backButton: {
+    paddingVertical: 10,
+    marginBottom: 10,
+  },
+
+  backButtonText: {
+    color: COLORS.brown,
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+
+  detailImageContainer: {
+    backgroundColor: COLORS.white,
+    height: 300,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    overflow: 'hidden',
+    marginBottom: 12,
+  },
+
+  detailPhoto: {
+    width: '100%',
+    height: '100%',
+  },
+
+  galleryControls: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+
+  galleryButton: {
+    backgroundColor: COLORS.brown,
+    padding: 10,
+    borderRadius: 9,
+  },
+
+  galleryButtonText: {
+    color: COLORS.white,
+    fontWeight: 'bold',
+  },
+
+  galleryCounter: {
+    color: COLORS.dark,
+    fontWeight: 'bold',
+  },
+
+  thumbnailBox: {
+    width: 65,
+    height: 65,
+    borderRadius: 9,
+    overflow: 'hidden',
+    marginRight: 9,
+    borderWidth: 2,
+    borderColor: COLORS.light,
+  },
+
+  thumbnailActive: {
+    borderColor: COLORS.brown,
+  },
+
+  thumbnailPhoto: {
+    width: '100%',
+    height: '100%',
+  },
+
+  detailCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    padding: 18,
+    marginTop: 15,
+    marginBottom: 25,
+  },
+
+  detailCategory: {
+    color: COLORS.muted,
+    fontWeight: 'bold',
+    fontSize: 12,
+    textTransform: 'uppercase',
+  },
+
+  detailName: {
+    color: COLORS.dark,
+    fontSize: 24,
+    fontWeight: '900',
+    marginTop: 8,
+  },
+
+  detailPrice: {
+    color: COLORS.brown,
+    fontSize: 22,
+    fontWeight: '900',
+    marginTop: 10,
+  },
+
+  detailHeading: {
+    color: COLORS.dark,
+    fontSize: 17,
+    fontWeight: 'bold',
+    marginTop: 22,
+    marginBottom: 8,
+  },
+
+  detailDescription: {
+    color: COLORS.muted,
+    fontSize: 15,
+    lineHeight: 24,
+    marginBottom: 12,
+  },
+
+  sellerThumbnail: {
+    width: 85,
+    height: 85,
+    borderRadius: 10,
+    marginRight: 10,
+    marginBottom: 12,
+    backgroundColor: COLORS.light,
   },
 });
