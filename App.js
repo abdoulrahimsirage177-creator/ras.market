@@ -672,7 +672,7 @@ export default function App() {
       `Merci de confirmer ma commande.`;
 
     const whatsappURL =
-      `https://wa.me/22789724360?text=${encodeURIComponent(whatsappMessage)}`;
+      `https://wa.me/22787069542?text=${encodeURIComponent(whatsappMessage)}`;
 
     try {
       await Linking.openURL(whatsappURL);
@@ -936,7 +936,7 @@ export default function App() {
               </Text>
 
               <Text style={styles.whatsappNumber}>
-                +227 89 72 43 60
+                +227 87069542
               </Text>
 
               <TouchableOpacity
