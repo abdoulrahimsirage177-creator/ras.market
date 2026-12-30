@@ -1969,7 +1969,7 @@ export default function App() {
         )}
       </View>
 
-      {/* BARRE DE NAVIGATION */}
+   {/* BARRE DE NAVIGATION */}
       <View style={s.tabBar}>
         {[
           ['Accueil', '🏠'],
@@ -1980,7 +1980,7 @@ export default function App() {
         ].map(([name, emoji]) => (
           <TouchableOpacity
             key={name}
-            style={s.tabItem}
+            style={[s.tabItem, { paddingVertical: 4 }]}
             onPress={() => setPage(name)}
             activeOpacity={0.8}
           >
