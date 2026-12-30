@@ -1969,26 +1969,34 @@ export default function App() {
         )}
       </View>
 
-   {/* BARRE DE NAVIGATION */}
-      <View style={s.tabBar}>
-        {[
-          ['Accueil', '🏠'],
-          ['Boutique', '🛍️'],
-          ['Panier', '🛒'],
-          ['Compte', '👤'],
-          ['Vendeur', '🏪'],
-        ].map(([name, emoji]) => (
-          <TouchableOpacity
-            key={name}
-            style={[s.tabItem, { paddingVertical: 4 }]}
-            onPress={() => setPage(name)}
-            activeOpacity={0.8}
-          >
-            <Text style={{ fontSize: 20 }}>{emoji}</Text>
-            <Text style={[s.tabLabel, page === name && s.tabLabelActive]}>{name}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-    </SafeAreaView>
-  );
+     {/* BARRE DE NAVIGATION */}
+<View style={[s.tabBar, { paddingVertical: 4 }]}>
+  {[
+    ['Accueil', '🏠'],
+    ['Boutique', '🛍️'],
+    ['Panier', '🛒'],
+    ['Compte', '👤'],
+    ['Vendeur', '🏪'],
+  ].map(([name, emoji]) => (
+    <TouchableOpacity
+      key={name}
+      style={[s.tabItem, { paddingVertical: 2 }]}
+      onPress={() => setPage(name)}
+      activeOpacity={0.8}
+    >
+      <Text style={{ fontSize: 15 }}>{emoji}</Text>
+      <Text
+        style={[
+          s.tabLabel,
+          { fontSize: 9 },
+          page === name && s.tabLabelActive,
+        ]}
+      >
+        {name}
+      </Text>
+    </TouchableOpacity>
+  ))}
+</View>
+</SafeAreaView>
+);
 }
