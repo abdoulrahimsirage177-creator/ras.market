@@ -957,1020 +957,752 @@ export default function App() {
         </TouchableOpacity>
       )}
 
-      <View style={s.content}>{/* ACCUEIL */}
-        {page === 'Accueil' && (
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="none"
-            contentContainerStyle={{ paddingBottom: 20 }}
-          >
-            <FadeInView>
-              <View style={s.hero}>
-                <Text style={s.heroLabel}>BIENVENUE CHEZ</Text>
-                <Text style={s.heroTitle}>RAS MARKET</Text>
-                <Text style={s.heroDesc}>
-                  Découvrez une sélection raffinée de vêtements et accessoires.
-                </Text>
-                <ScaleButton style={s.heroBtn} onPress={() => setPage('Boutique')}>
-                  <Text style={s.heroBtnText}>Découvrir la boutique</Text>
-                </ScaleButton>
-              </View>
-            </FadeInView>
-            <Text style={s.sectionTitle}>Nos catégories</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-              {categories.map((c) => (
-                <TouchableOpacity
-                  key={c}
-                  style={[s.chip, category === c && s.chipActive]}
-                  onPress={() => {
-                    setCategory(c);
-                    setPage('Boutique');
-                  }}
-                >
-                  <Text style={[s.chipText, category === c && s.chipTextActive]}>{c}</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-            <Text style={s.sectionTitle}>Sélection du moment</Text>
-            <View style={s.grid}>
-              {products.slice(0, 4).map((item, i) => {
-                const cover = item.images?.[0] || item.image_url;
-                return (
-                  <FadeInView key={item.id} delay={i * 60} style={s.card}>
-                    <TouchableOpacity activeOpacity={0.9} onPress={() => openProductDetails(item)}>
-                      <View style={s.cardImageWrap}>
-                        {cover ? (
-                          <Image source={{ uri: cover }} style={s.cardImage} resizeMode="cover" />
-                        ) : (
-                          <Text style={s.cardEmoji}>{item.emoji || '👕'}</Text>
-                        )}
-                      </View>
-                      <Text style={s.cardName} numberOfLines={2}>{item.name}</Text>
-                      <Text style={s.cardPrice}>{money(item.price)}</Text>
-                      <Text style={s.cardLink}>Voir les détails →</Text>
-                    </TouchableOpacity>
-                    <ScaleButton style={s.cardAdd} onPress={() => addToCart(item)}>
-                      <Text style={s.cardAddText}>Ajouter</Text>
-                    </ScaleButton>
-                  </FadeInView>
-                );
-              })}
-            </View>
-            {products.length === 0 && (
-              <Text style={s.empty}>Les articles seront bientôt disponibles.</Text>
-            )}
-          </ScrollView>
-        )}
+      <View style={s.content}>{/* ================= ACCUEIL ================= */}
+{page === 'Accueil' && (
+  <ScrollView
+    showsVerticalScrollIndicator={false}
+    keyboardShouldPersistTaps="handled"
+    keyboardDismissMode="none"
+    contentContainerStyle={{ paddingBottom: 30 }}
+  >
+    <FadeInView>
+      <View style={[s.hero, { borderRadius: 25, padding: 25, marginTop: 12 }]}>
+        <Text style={[s.heroLabel, { letterSpacing: 3 }]}>BIENVENUE CHEZ</Text>
+        <Text style={[s.heroTitle, { fontSize: 32, letterSpacing: 1 }]}>RAS MARKET</Text>
+        <Text style={[s.heroDesc, { lineHeight: 23, marginTop: 10 }]}>
+          Découvrez une sélection raffinée de vêtements et accessoires.
+        </Text>
+        <ScaleButton
+          style={[s.heroBtn, { borderRadius: 15, marginTop: 20 }]}
+          onPress={() => setPage('Boutique')}
+        >
+          <Text style={s.heroBtnText}>Découvrir la boutique →</Text>
+        </ScaleButton>
+      </View>
+    </FadeInView>
 
-        {/* BOUTIQUE */}
-        {page === 'Boutique' && (
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="none"
-            contentContainerStyle={{ paddingBottom: 20 }}
-          >
-            <Text style={s.pageTitle}>Boutique</Text>
-            <TextInput
-              style={s.input}
-              placeholder="Rechercher un article..."
-              placeholderTextColor={C.muted}
-              value={search}
-              onChangeText={setSearch}
-              returnKeyType="search"
-              blurOnSubmit={false}
-            />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              style={{ marginBottom: 12 }}
-            >
-              {categories.map((c) => (
-                <TouchableOpacity
-                  key={c}
-                  style={[s.chip, category === c && s.chipActive]}
-                  onPress={() => setCategory(c)}
-                >
-                  <Text style={[s.chipText, category === c && s.chipTextActive]}>{c}</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-            <View style={s.grid}>
-              {filteredProducts.map((item, i) => {
-                const cover = item.images?.[0] || item.image_url;
-                return (
-                  <FadeInView key={item.id} delay={i * 40} style={s.card}>
-                    <TouchableOpacity activeOpacity={0.9} onPress={() => openProductDetails(item)}>
-                      <View style={s.cardImageWrap}>
-                        {cover ? (
-                          <Image source={{ uri: cover }} style={s.cardImage} resizeMode="cover" />
-                        ) : (
-                          <Text style={s.cardEmoji}>{item.emoji || '👕'}</Text>
-                        )}
-                      </View>
-                      <Text style={s.cardName} numberOfLines={2}>{item.name}</Text>
-                      <Text style={s.cardPrice}>{money(item.price)}</Text>
-                      <Text style={s.cardLink}>Voir les détails →</Text>
-                    </TouchableOpacity>
-                    <ScaleButton style={s.cardAdd} onPress={() => addToCart(item)}>
-                      <Text style={s.cardAddText}>Ajouter</Text>
-                    </ScaleButton>
-                  </FadeInView>
-                );
-              })}
-            </View>
-            {filteredProducts.length === 0 && (
-              <Text style={s.empty}>Aucun article trouvé.</Text>
-            )}
-          </ScrollView>
-        )}
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 26, marginBottom: 13 }}>
+      <Text style={s.sectionTitle}>Nos catégories</Text>
+      <Text style={{ color: C.muted, fontSize: 11 }}>Explorer</Text>
+    </View>
 
-        {/* PANIER */}
-        {page === 'Panier' && (
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="none"
-            contentContainerStyle={{ paddingBottom: 20 }}
-          >
-            <Text style={s.pageTitle}>Mon panier</Text>
-            {cart.length === 0 ? (
-              <View style={s.emptyBox}>
-                <Text style={s.emptyEmoji}>🛒</Text>
-                <Text style={s.empty}>Ton panier est vide</Text>
-                <ScaleButton style={s.primaryButton} onPress={() => setPage('Boutique')}>
-                  <Text style={s.primaryButtonText}>Continuer mes achats</Text>
-                </ScaleButton>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      {categories.map((c) => (
+        <TouchableOpacity
+          key={c}
+          style={[s.chip, category === c && s.chipActive, { borderRadius: 20, paddingHorizontal: 19, paddingVertical: 11, marginRight: 8 }]}
+          onPress={() => {
+            setCategory(c);
+            setPage('Boutique');
+          }}
+        >
+          <Text style={[s.chipText, category === c && s.chipTextActive]}>{c}</Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 27, marginBottom: 14 }}>
+      <Text style={s.sectionTitle}>Sélection du moment</Text>
+      <TouchableOpacity onPress={() => setPage('Boutique')}>
+        <Text style={{ color: C.brown, fontSize: 12, fontWeight: '800' }}>Tout voir →</Text>
+      </TouchableOpacity>
+    </View>
+
+    <View style={s.grid}>
+      {products.slice(0, 4).map((item, i) => {
+        const cover = item.images?.[0] || item.image_url;
+        return (
+          <FadeInView key={item.id} delay={i * 60} style={[s.card, { borderRadius: 18, overflow: 'hidden', padding: 9 }]}>
+            <TouchableOpacity activeOpacity={0.9} onPress={() => openProductDetails(item)}>
+              <View style={[s.cardImageWrap, { borderRadius: 14, overflow: 'hidden' }]}>
+                {cover ? (
+                  <Image source={{ uri: cover }} style={s.cardImage} resizeMode="cover" />
+                ) : (
+                  <Text style={s.cardEmoji}>{item.emoji || '👕'}</Text>
+                )}
               </View>
+              <Text style={[s.cardName, { marginTop: 9 }]} numberOfLines={2}>{item.name}</Text>
+              <Text style={[s.cardPrice, { fontSize: 15, marginTop: 5 }]}>{money(item.price)}</Text>
+              <Text style={s.cardLink}>Voir les détails →</Text>
+            </TouchableOpacity>
+            <ScaleButton style={[s.cardAdd, { borderRadius: 10 }]} onPress={() => addToCart(item)}>
+              <Text style={s.cardAddText}>Ajouter au panier</Text>
+            </ScaleButton>
+          </FadeInView>
+        );
+      })}
+    </View>
+
+    {products.length === 0 && (
+      <Text style={s.empty}>Les articles seront bientôt disponibles.</Text>
+    )}
+  </ScrollView>
+)}
+
+{/* ================= BOUTIQUE ================= */}
+{page === 'Boutique' && (
+  <ScrollView
+    showsVerticalScrollIndicator={false}
+    keyboardShouldPersistTaps="handled"
+    keyboardDismissMode="none"
+    contentContainerStyle={{ paddingBottom: 30 }}
+  >
+    <Text style={[s.pageTitle, { marginTop: 12 }]}>Notre boutique</Text>
+    <Text style={{ color: C.muted, fontSize: 12, marginBottom: 17 }}>
+      Trouve facilement tes articles préférés.
+    </Text>
+
+    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: C.light, borderRadius: 15, paddingHorizontal: 13, marginBottom: 18, borderWidth: 1, borderColor: C.brown + '30' }}>
+      <Text style={{ fontSize: 17, marginRight: 9 }}>⌕</Text>
+      <TextInput
+        style={[s.input, { flex: 1, marginBottom: 0, borderWidth: 0, backgroundColor: 'transparent' }]}
+        placeholder="Rechercher un article..."
+        placeholderTextColor={C.muted}
+        value={search}
+        onChangeText={setSearch}
+        returnKeyType="search"
+        blurOnSubmit={false}
+      />
+    </View>
+
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginBottom: 17 }}>
+      {categories.map((c) => (
+        <TouchableOpacity
+          key={c}
+          style={[s.chip, category === c && s.chipActive, { borderRadius: 20, paddingHorizontal: 17, paddingVertical: 10, marginRight: 8 }]}
+          onPress={() => setCategory(c)}
+        >
+          <Text style={[s.chipText, category === c && s.chipTextActive]}>{c}</Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+
+    <Text style={s.sectionTitle}>Nos articles</Text>
+
+    <View style={s.grid}>
+      {filteredProducts.map((item, i) => {
+        const cover = item.images?.[0] || item.image_url;
+        return (
+          <FadeInView key={item.id} delay={i * 40} style={[s.card, { borderRadius: 18, padding: 9, overflow: 'hidden' }]}>
+            <TouchableOpacity activeOpacity={0.9} onPress={() => openProductDetails(item)}>
+              <View style={[s.cardImageWrap, { borderRadius: 14, overflow: 'hidden' }]}>
+                {cover ? (
+                  <Image source={{ uri: cover }} style={s.cardImage} resizeMode="cover" />
+                ) : (
+                  <Text style={s.cardEmoji}>{item.emoji || '👕'}</Text>
+                )}
+              </View>
+              <Text style={[s.cardName, { marginTop: 9 }]} numberOfLines={2}>{item.name}</Text>
+              <Text style={[s.cardPrice, { fontSize: 15 }]}>{money(item.price)}</Text>
+              <Text style={s.cardLink}>Voir les détails →</Text>
+            </TouchableOpacity>
+            <ScaleButton style={[s.cardAdd, { borderRadius: 10 }]} onPress={() => addToCart(item)}>
+              <Text style={s.cardAddText}>Ajouter au panier</Text>
+            </ScaleButton>
+          </FadeInView>
+        );
+      })}
+    </View>
+
+    {filteredProducts.length === 0 && (
+      <View style={s.emptyBox}>
+        <Text style={{ fontSize: 35 }}>🔎</Text>
+        <Text style={s.empty}>Aucun article trouvé.</Text>
+      </View>
+    )}
+  </ScrollView>
+)}
+
+{/* ================= PANIER ================= */}
+{page === 'Panier' && (
+  <ScrollView
+    showsVerticalScrollIndicator={false}
+    keyboardShouldPersistTaps="handled"
+    keyboardDismissMode="none"
+    contentContainerStyle={{ paddingBottom: 30 }}
+  >
+    <Text style={[s.pageTitle, { marginTop: 12 }]}>Mon panier 🛒</Text>
+    <Text style={{ color: C.muted, fontSize: 12, marginBottom: 18 }}>
+      Retrouve ici tous tes articles sélectionnés.
+    </Text>
+
+    {cart.length === 0 ? (
+      <View style={[s.emptyBox, { borderRadius: 22, padding: 30 }]}>
+        <Text style={{ fontSize: 50 }}>🛍️</Text>
+        <Text style={[s.empty, { marginVertical: 12 }]}>Ton panier est vide</Text>
+        <ScaleButton style={[s.primaryButton, { borderRadius: 14 }]} onPress={() => setPage('Boutique')}>
+          <Text style={s.primaryButtonText}>Découvrir la boutique</Text>
+        </ScaleButton>
+      </View>
+    ) : (
+      <>
+        {cart.map((item) => (
+          <View key={item.id} style={[s.cartRow, { borderRadius: 17, padding: 12, marginBottom: 12 }]}>
+            {item.images?.[0] || item.image_url ? (
+              <Image source={{ uri: item.images?.[0] || item.image_url }} style={[s.cartImg, { borderRadius: 12 }]} />
             ) : (
+              <View style={[s.cartImgPlaceholder, { borderRadius: 12 }]}>
+                <Text style={{ fontSize: 22 }}>{item.emoji}</Text>
+              </View>
+            )}
+            <View style={{ flex: 1, marginLeft: 10 }}>
+              <Text style={s.cartName} numberOfLines={1}>{item.name}</Text>
+              <Text style={s.cartPrice}>{money(item.price)}</Text>
+              <View style={[s.qtyRow, { marginTop: 8 }]}>
+                <TouchableOpacity style={s.qtyBtn} onPress={() => updateQty(item.id, -1)}>
+                  <Text style={s.qtyBtnText}>−</Text>
+                </TouchableOpacity>
+                <Text style={s.qtyValue}>{item.qty}</Text>
+                <TouchableOpacity style={s.qtyBtn} onPress={() => updateQty(item.id, 1)}>
+                  <Text style={s.qtyBtnText}>+</Text>
+                </TouchableOpacity>
+              </View>
+              <Text style={s.hint}>Vendeur : {item.seller_name || 'Vendeur RAS MARKET'}</Text>
+            </View>
+            <TouchableOpacity onPress={() => removeFromCart(item.id)} style={{ padding: 5 }}>
+              <Text style={s.removeText}>Retirer</Text>
+            </TouchableOpacity>
+          </View>
+        ))}
+
+        <View style={[s.totalBox, { borderRadius: 18, padding: 19, marginTop: 8 }]}>
+          <Text style={s.totalLabel}>Total général</Text>
+          <Text style={[s.totalValue, { fontSize: 23 }]}>{money(total)}</Text>
+        </View>
+
+        <Text style={[s.sectionTitle, { marginTop: 25, marginBottom: 13 }]}>Finaliser mes commandes</Text>
+
+        {sellerGroups.map((sellerItems, index) => {
+          const seller = sellerItems[0];
+          const sellerTotal = sellerItems.reduce((sum, item) => sum + item.price * item.qty, 0);
+          const sellerName = seller.seller_name || 'Vendeur RAS MARKET';
+          const validPhone = normalizeNigerPhone(seller.seller_phone);
+
+          return (
+            <View key={seller.seller_id || seller.seller_phone || index} style={[s.infoCard, { borderRadius: 19, padding: 17, marginBottom: 12 }]}>
+              <Text style={[s.infoTitle, { fontSize: 16 }]}>🏪 {sellerName}</Text>
+              <Text style={s.infoText}>Ta commande sera envoyée directement à ce vendeur.</Text>
+              {sellerItems.map((item) => (
+                <Text key={item.id} style={s.infoText}>• {item.name} × {item.qty}</Text>
+              ))}
+              <View style={s.divider} />
+              <Text style={[s.totalLabel, { marginTop: 5 }]}>Sous-total : {money(sellerTotal)}</Text>
+              {validPhone ? (
+                <ScaleButton style={[s.whatsappBtn, { marginTop: 15, borderRadius: 13 }]} onPress={() => openWhatsAppOrder(sellerItems)}>
+                  <Text style={s.whatsappBtnText}>🟢 Commander chez ce vendeur</Text>
+                </ScaleButton>
+              ) : (
+                <Text style={s.status}>Ce vendeur doit enregistrer un numéro WhatsApp valide.</Text>
+              )}
+            </View>
+          );
+        })}
+      </>
+    )}
+  </ScrollView>
+)}
+
+{/* ================= COMPTE ================= */}
+{page === 'Compte' && (
+  <KeyboardAvoidingView
+    style={{ flex: 1 }}
+    behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+  >
+    <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={{ paddingBottom: 60 }}>
+      <Text style={[s.pageTitle, { marginTop: 12 }]}>Mon compte</Text>
+
+      <View style={[s.themeToggle, { borderRadius: 16, padding: 14, marginVertical: 12 }]}>
+        <Text style={s.themeToggleText}>{isDark ? '🌙 Mode sombre' : '☀️ Mode clair'}</Text>
+        <TouchableOpacity
+          onPress={() => setIsDark(!isDark)}
+          style={{ backgroundColor: isDark ? C.brown : C.light, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 20 }}
+        >
+          <Text style={{ color: isDark ? '#1A1612' : C.darkBrown, fontWeight: '800' }}>
+            {isDark ? 'Clair' : 'Sombre'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {user ? (
+        <>
+          <View style={[s.profileCard, { borderRadius: 23, padding: 24, marginVertical: 15 }]}>
+            <View style={[s.avatar, { width: 85, height: 85, borderRadius: 28 }]}>
+              <Text style={{ fontSize: 38 }}>👤</Text>
+            </View>
+            <Text style={[s.profileName, { fontSize: 21, marginTop: 12 }]}>
+              {user.user_metadata?.full_name || 'Bienvenue'}
+            </Text>
+            <Text style={s.profileMeta}>{user.email}</Text>
+            <Text style={s.profileMeta}>{user.user_metadata?.phone || 'Téléphone non renseigné'}</Text>
+            <View style={[s.roleBadge, { marginTop: 12, borderRadius: 20 }]}>
+              <Text style={s.roleBadgeText}>
+                {userRole === 'admin' ? 'Administrateur' : userRole === 'seller' ? 'Vendeur' : 'Client'}
+              </Text>
+            </View>
+          </View>
+          <ScaleButton style={[s.primaryButton, { borderRadius: 14 }]} onPress={signOut}>
+            <Text style={s.primaryButtonText}>Se déconnecter</Text>
+          </ScaleButton>
+        </>
+      ) : (
+        <>
+          <View style={[s.profileCard, { borderRadius: 22, padding: 22 }]}>
+            <View style={[s.avatar, { width: 75, height: 75, borderRadius: 25 }]}>
+              <Text style={{ fontSize: 35 }}>👤</Text>
+            </View>
+            <Text style={s.profileName}>Bienvenue</Text>
+            <Text style={s.profileMeta}>Crée ton compte ou connecte-toi pour continuer.</Text>
+          </View>
+
+          {isSignup && (
+            <>
+              <TextInput style={s.input} placeholder="Nom complet" placeholderTextColor={C.muted} value={fullName} onChangeText={setFullName} returnKeyType="next" blurOnSubmit={false} />
+              <TextInput style={s.input} placeholder="Numéro de téléphone WhatsApp" placeholderTextColor={C.muted} keyboardType="phone-pad" value={phone} onChangeText={setPhone} returnKeyType="next" blurOnSubmit={false} />
+            </>
+          )}
+
+          <TextInput style={s.input} placeholder="Adresse e-mail" placeholderTextColor={C.muted} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} value={email} onChangeText={setEmail} returnKeyType="next" blurOnSubmit={false} />
+          <TextInput style={s.input} placeholder="Mot de passe (6 caractères min.)" placeholderTextColor={C.muted} secureTextEntry value={password} onChangeText={setPassword} returnKeyType="done" onSubmitEditing={isSignup ? signUp : signIn} />
+
+          <ScaleButton style={[s.primaryButton, { borderRadius: 14 }, loading && { opacity: 0.65 }]} onPress={isSignup ? signUp : signIn} disabled={loading}>
+            {loading ? <ActivityIndicator color={isDark ? '#1A1612' : '#FFF'} /> : (
+              <Text style={s.primaryButtonText}>{isSignup ? 'Créer mon compte' : 'Se connecter'}</Text>
+            )}
+          </ScaleButton>
+
+          {authStatus !== '' && <Text style={s.status}>{authStatus}</Text>}
+
+          <TouchableOpacity style={[s.outlineButton, { borderRadius: 13, marginTop: 12 }]} onPress={() => { setIsSignup(!isSignup); setAuthStatus(''); }}>
+            <Text style={s.outlineButtonText}>
+              {isSignup ? 'J’ai déjà un compte → Me connecter' : 'Créer un nouveau compte'}
+            </Text>
+          </TouchableOpacity>
+        </>
+      )}
+    </ScrollView>
+  </KeyboardAvoidingView>
+)}{/* ================= ESPACE VENDEUR ================= */}
+{page === 'Vendeur' && (
+  <KeyboardAvoidingView
+    style={{ flex: 1 }}
+    behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+  >
+    <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={{ paddingBottom: 60 }}>
+      {!user ? (
+        <View style={[s.centered, { padding: 25 }]}>
+          <Text style={{ fontSize: 48 }}>🏪</Text>
+          <Text style={s.pageTitle}>Espace vendeur</Text>
+          <Text style={s.empty}>Connecte-toi avec un compte vendeur pour publier.</Text>
+          <ScaleButton style={s.primaryButton} onPress={() => { setIsSignup(true); setPage('Compte'); }}>
+            <Text style={s.primaryButtonText}>Créer un compte</Text>
+          </ScaleButton>
+        </View>
+      ) : userRole !== 'seller' && userRole !== 'admin' ? (
+        <View style={[s.centered, { padding: 25 }]}>
+          <Text style={{ fontSize: 42 }}>🔒</Text>
+          <Text style={s.pageTitle}>Accès vendeur</Text>
+          <Text style={s.empty}>Ton compte n’est pas un compte vendeur. {'\n'}Contacte l’administrateur pour activer le rôle vendeur.</Text>
+        </View>
+      ) : (
+        <>
+          {/* TABLEAU DE BORD */}
+          <View style={{ backgroundColor: C.brown, borderRadius: 24, padding: 22, marginTop: 12, marginBottom: 22 }}>
+            <Text style={{ color: C.light, fontSize: 11, fontWeight: '900', letterSpacing: 3 }}>RAS MARKET · ESPACE PROFESSIONNEL</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#FFFFFF', fontSize: 25, fontWeight: '900' }}>Ma boutique</Text>
+                <Text style={{ color: '#E9D9C5', fontSize: 12, marginTop: 7 }}>
+                  Bienvenue, {user.user_metadata?.full_name || 'Vendeur'} 👋
+                </Text>
+              </View>
+              <View style={{ width: 60, height: 60, borderRadius: 20, backgroundColor: '#FFFFFF20', justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: 31 }}>🏪</Text>
+              </View>
+            </View>
+            <View style={{ height: 1, backgroundColor: '#FFFFFF35', marginVertical: 18 }} />
+            <Text style={{ color: '#FFFFFF', fontSize: 12, lineHeight: 19 }}>
+              Présente tes produits et développe ta visibilité auprès des clients de RAS MARKET.
+            </Text>
+          </View>
+
+          {/* STATISTIQUES */}
+          <Text style={s.sectionTitle}>Vue d'ensemble</Text>
+          <View style={{ flexDirection: 'row', gap: 10, marginBottom: 23 }}>
+            <View style={{ flex: 1, backgroundColor: C.light, padding: 16, borderRadius: 18, borderWidth: 1, borderColor: C.brown + '30' }}>
+              <Text style={{ fontSize: 23 }}>📦</Text>
+              <Text style={{ fontSize: 26, fontWeight: '900', color: C.darkBrown, marginTop: 8 }}>{myProducts.length}</Text>
+              <Text style={{ fontSize: 11, color: C.muted }}>Articles publiés</Text>
+            </View>
+            <View style={{ flex: 1, backgroundColor: C.light, padding: 16, borderRadius: 18, borderWidth: 1, borderColor: C.brown + '30' }}>
+              <Text style={{ fontSize: 23 }}>🛍️</Text>
+              <Text style={{ fontSize: 26, fontWeight: '900', color: C.darkBrown, marginTop: 8 }}>{myProducts.length}</Text>
+              <Text style={{ fontSize: 11, color: C.muted }}>Dans le catalogue</Text>
+            </View>
+          </View>
+
+          {/* FORMULAIRE */}
+          <View style={{ backgroundColor: C.light, borderRadius: 22, padding: 16, borderWidth: 1, borderColor: C.brown + '30', marginBottom: 24 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 18 }}>
+              <View style={{ width: 43, height: 43, backgroundColor: C.brown, borderRadius: 14, justifyContent: 'center', alignItems: 'center', marginRight: 11 }}>
+                <Text style={{ color: '#FFFFFF', fontSize: 23 }}>＋</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: C.darkBrown, fontSize: 17, fontWeight: '900' }}>
+                  {editingProduct ? 'Modifier un article' : 'Nouvel article'}
+                </Text>
+                <Text style={{ color: C.muted, fontSize: 11, marginTop: 3 }}>Renseigne les informations du produit.</Text>
+              </View>
+            </View>
+
+            <Text style={s.fieldLabel}>Nom de l'article</Text>
+            <TextInput style={[s.input, { borderRadius: 13 }]} placeholder="Ex : Ensemble homme..." placeholderTextColor={C.muted} value={productName} onChangeText={setProductName} returnKeyType="next" blurOnSubmit={false} />
+
+            <Text style={s.fieldLabel}>Prix en FCFA</Text>
+            <TextInput style={[s.input, { borderRadius: 13 }]} placeholder="Ex : 15000" placeholderTextColor={C.muted} keyboardType="numeric" value={productPrice} onChangeText={setProductPrice} returnKeyType="next" blurOnSubmit={false} />
+
+            <Text style={s.fieldLabel}>Catégorie</Text>
+            <View style={{ flexDirection: 'row', gap: 9 }}>
+              {['Vêtements', 'Accessoires'].map(c => (
+                <TouchableOpacity key={c} onPress={() => setProductCategory(c)} style={{ flex: 1, paddingVertical: 13, borderRadius: 12, alignItems: 'center', backgroundColor: productCategory === c ? C.brown : C.background || '#FFFFFF', borderWidth: 1, borderColor: C.brown + '40' }}>
+                  <Text style={{ color: productCategory === c ? '#FFFFFF' : C.darkBrown, fontWeight: '800', fontSize: 12 }}>{c === 'Vêtements' ? '👕 ' : '👜 '}{c}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Text style={s.fieldLabel}>Description</Text>
+            <TextInput style={[s.input, s.textArea, { borderRadius: 13, minHeight: 105 }]} placeholder="Matière, taille, couleur, modèle..." placeholderTextColor={C.muted} value={productDescription} onChangeText={setProductDescription} multiline textAlignVertical="top" blurOnSubmit={false} />
+
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: 10 }}>
+              <Text style={s.fieldLabel}>Photos du produit</Text>
+              <Text style={{ color: C.muted, fontSize: 11 }}>Maximum 8</Text>
+            </View>
+
+            {existingImages.length > 0 && (
               <>
-                {cart.map((item) => (
-                  <View key={item.id} style={s.cartRow}>
-                    {item.images?.[0] || item.image_url ? (
-                      <Image
-                        source={{ uri: item.images?.[0] || item.image_url }}
-                        style={s.cartImg}
-                      />
-                    ) : (
-                      <View style={s.cartImgPlaceholder}>
-                        <Text style={{ fontSize: 22 }}>{item.emoji}</Text>
-                      </View>
-                    )}
-                    <View style={{ flex: 1 }}>
-                      <Text style={s.cartName} numberOfLines={1}>{item.name}</Text>
-                      <Text style={s.cartPrice}>{money(item.price)}</Text>
-                      <View style={s.qtyRow}>
-                        <TouchableOpacity style={s.qtyBtn} onPress={() => updateQty(item.id, -1)}>
-                          <Text style={s.qtyBtnText}>−</Text>
-                        </TouchableOpacity>
-                        <Text style={s.qtyValue}>{item.qty}</Text>
-                        <TouchableOpacity style={s.qtyBtn} onPress={() => updateQty(item.id, 1)}>
-                          <Text style={s.qtyBtnText}>+</Text>
-                        </TouchableOpacity>
-                      </View>
-                      <Text style={s.hint}>
-                        Vendeur : {item.seller_name || 'Vendeur RAS MARKET'}
-                      </Text>
-                    </View>
-                    <TouchableOpacity onPress={() => removeFromCart(item.id)}>
-                      <Text style={s.removeText}>Retirer</Text>
-                    </TouchableOpacity>
-                  </View>
-                ))}
-                <View style={s.totalBox}>
-                  <Text style={s.totalLabel}>Total général</Text>
-                  <Text style={s.totalValue}>{money(total)}</Text>
-                </View>
-                <Text style={s.sectionTitle}>Commander auprès des vendeurs</Text>
-                {sellerGroups.map((sellerItems, index) => {
-                  const seller = sellerItems[0];
-                  const sellerTotal = sellerItems.reduce((sum, item) => sum + item.price * item.qty, 0);
-                  const sellerName = seller.seller_name || 'Vendeur RAS MARKET';
-                  const validPhone = normalizeNigerPhone(seller.seller_phone);
-                  return (
-                    <View
-                      key={seller.seller_id || seller.seller_phone || index}
-                      style={s.infoCard}
-                    >
-                      <Text style={s.infoTitle}>🏪 {sellerName}</Text>
-                      <Text style={s.infoText}>
-                        Ta commande sera envoyée directement à ce vendeur.
-                      </Text>
-                      {sellerItems.map((item) => (
-                        <Text key={item.id} style={s.infoText}>
-                          • {item.name} × {item.qty}
-                        </Text>
-                      ))}
-                      <View style={s.divider} />
-                      <Text style={s.totalLabel}>Sous-total : {money(sellerTotal)}</Text>
-                      {validPhone ? (
-                        <ScaleButton
-                          style={[s.whatsappBtn, { marginTop: 14 }]}
-                          onPress={() => openWhatsAppOrder(sellerItems)}
-                        >
-                          <Text style={s.whatsappBtnText}>🟢 Commander chez ce vendeur</Text>
-                        </ScaleButton>
-                      ) : (
-                        <Text style={s.status}>
-                          Ce vendeur doit enregistrer un numéro WhatsApp valide.
-                        </Text>
-                      )}
-                    </View>
-                  );
-                })}
+                <Text style={s.hint}>Photos déjà enregistrées</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                  {existingImages.map((uri, index) => (
+                    <Image key={`${uri}-${index}`} source={{ uri }} style={[s.sellerThumb, { borderRadius: 13, marginRight: 8 }]} />
+                  ))}
+                </ScrollView>
               </>
             )}
-          </ScrollView>
-        )}
 
-        {/* COMPTE */}
-        {page === 'Compte' && (
-          <KeyboardAvoidingView
-            style={{ flex: 1 }}
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
-          >
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              keyboardDismissMode="none"
-              contentContainerStyle={{ paddingBottom: 60 }}
-            >
-              <Text style={s.pageTitle}>Mon compte</Text>
+            {productImages.length > 0 && (
+              <>
+                <Text style={s.hint}>Nouvelles photos sélectionnées</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                  {productImages.map((photo, index) => (
+                    <Image key={`${photo.uri}-${index}`} source={{ uri: photo.uri }} style={[s.sellerThumb, { borderRadius: 13, marginRight: 8 }]} />
+                  ))}
+                </ScrollView>
+              </>
+            )}
 
-              <View style={s.themeToggle}>
-                <Text style={s.themeToggleText}>
-                  {isDark ? '🌙 Mode sombre' : '☀️ Mode clair'}
-                </Text>
-                <TouchableOpacity
-                  onPress={() => setIsDark(!isDark)}
-                  style={{
-                    backgroundColor: isDark ? C.brown : C.light,
-                    paddingHorizontal: 14,
-                    paddingVertical: 8,
-                    borderRadius: 20,
-                  }}
-                >
-                  <Text style={{ color: isDark ? '#1A1612' : C.darkBrown, fontWeight: '700' }}>
-                    {isDark ? 'Clair' : 'Sombre'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
+            <TouchableOpacity style={[s.outlineButton, { borderRadius: 14, borderStyle: 'dashed', marginTop: 12, paddingVertical: 17 }]} onPress={chooseProductImages}>
+              <Text style={s.outlineButtonText}>📷  Sélectionner des photos</Text>
+            </TouchableOpacity>
 
-              {user ? (
-                <>
-                  <View style={s.profileCard}>
-                    <View style={s.avatar}>
-                      <Text style={{ fontSize: 36 }}>👤</Text>
-                    </View>
-                    <Text style={s.profileName}>
-                      {user.user_metadata?.full_name || 'Bienvenue'}
-                    </Text>
-                    <Text style={s.profileMeta}>{user.email}</Text>
-                    <Text style={s.profileMeta}>
-                      {user.user_metadata?.phone || 'Téléphone non renseigné'}
-                    </Text>
-                    <View style={s.roleBadge}>
-                      <Text style={s.roleBadgeText}>
-                        {userRole === 'admin'
-                          ? 'Administrateur'
-                          : userRole === 'seller'
-                            ? 'Vendeur'
-                            : 'Client'}
-                      </Text>
-                    </View>
-                  </View>
-                  <ScaleButton style={s.primaryButton} onPress={signOut}>
-                    <Text style={s.primaryButtonText}>Se déconnecter</Text>
-                  </ScaleButton>
-                </>
-              ) : (
-                <>
-                  <View style={s.profileCard}>
-                    <View style={s.avatar}>
-                      <Text style={{ fontSize: 36 }}>👤</Text>
-                    </View>
-                    <Text style={s.profileName}>Bienvenue</Text>
-                    <Text style={s.profileMeta}>
-                      Crée ton compte ou connecte-toi pour continuer.
-                    </Text>
-                  </View>
-
-                  {isSignup && (
-                    <>
-                      <TextInput
-                        style={s.input}
-                        placeholder="Nom complet"
-                        placeholderTextColor={C.muted}
-                        value={fullName}
-                        onChangeText={setFullName}
-                        returnKeyType="next"
-                        blurOnSubmit={false}
-                      />
-                      <TextInput
-                        style={s.input}
-                        placeholder="Numéro de téléphone WhatsApp"
-                        placeholderTextColor={C.muted}
-                        keyboardType="phone-pad"
-                        value={phone}
-                        onChangeText={setPhone}
-                        returnKeyType="next"
-                        blurOnSubmit={false}
-                      />
-                    </>
-                  )}
-
-                  <TextInput
-                    style={s.input}
-                    placeholder="Adresse e-mail"
-                    placeholderTextColor={C.muted}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    value={email}
-                    onChangeText={setEmail}
-                    returnKeyType="next"
-                    blurOnSubmit={false}
-                  />
-                  <TextInput
-                    style={s.input}
-                    placeholder="Mot de passe (6 caractères min.)"
-                    placeholderTextColor={C.muted}
-                    secureTextEntry
-                    value={password}
-                    onChangeText={setPassword}
-                    returnKeyType="done"
-                    onSubmitEditing={isSignup ? signUp : signIn}
-                  />
-
-                  <ScaleButton
-                    style={[s.primaryButton, loading && { opacity: 0.65 }]}
-                    onPress={isSignup ? signUp : signIn}
-                    disabled={loading}
-                  >
-                    {loading ? (
-                      <ActivityIndicator color={isDark ? '#1A1612' : '#FFF'} />
-                    ) : (
-                      <Text style={s.primaryButtonText}>
-                        {isSignup ? 'Créer mon compte' : 'Se connecter'}
-                      </Text>
-                    )}
-                  </ScaleButton>
-
-                  {authStatus !== '' && <Text style={s.status}>{authStatus}</Text>}
-
-                  <TouchableOpacity
-                    style={s.outlineButton}
-                    onPress={() => {
-                      setIsSignup(!isSignup);
-                      setAuthStatus('');
-                    }}
-                  >
-                    <Text style={s.outlineButtonText}>
-                      {isSignup
-                        ? 'J’ai déjà un compte → Me connecter'
-                        : 'Créer un nouveau compte'}
-                    </Text>
-                  </TouchableOpacity>
-                </>
+            <ScaleButton style={[s.primaryButton, { borderRadius: 14, minHeight: 50 }, uploading && { opacity: 0.65 }]} onPress={addProduct} disabled={uploading}>
+              {uploading ? <ActivityIndicator color={isDark ? '#1A1612' : '#FFF'} /> : (
+                <Text style={s.primaryButtonText}>{editingProduct ? '✓ Enregistrer les modifications' : '✦ Publier mon article'}</Text>
               )}
+            </ScaleButton>
+
+            {editingProduct && (
+              <TouchableOpacity style={[s.outlineButton, { borderRadius: 12, marginTop: 10 }]} onPress={cancelEditing}>
+                <Text style={s.outlineButtonText}>Annuler</Text>
+              </TouchableOpacity>
+            )}
+            {productStatus !== '' && <Text style={s.status}>{productStatus}</Text>}
+          </View>
+
+          {/* MES ARTICLES */}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+            <Text style={s.sectionTitle}>Mes articles</Text>
+            <View style={{ backgroundColor: C.brown, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 }}>
+              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 11 }}>{myProducts.length} articles</Text>
+            </View>
+          </View>
+
+          {myProducts.length === 0 ? (
+            <View style={{ backgroundColor: C.light, borderRadius: 20, padding: 25, alignItems: 'center' }}>
+              <Text style={{ fontSize: 40 }}>📦</Text>
+              <Text style={s.empty}>Tu n’as pas encore publié d’article.</Text>
+            </View>
+          ) : (
+            myProducts.map((item, index) => {
+              const cover = item.images?.[0] || item.image_url;
+              return (
+                <FadeInView key={item.id} delay={index * 45} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: C.light, borderRadius: 17, padding: 11, marginBottom: 11, borderWidth: 1, borderColor: C.brown + '25' }}>
+                  {cover ? (
+                    <Image source={{ uri: cover }} style={{ width: 78, height: 82, borderRadius: 12 }} resizeMode="cover" />
+                  ) : (
+                    <View style={{ width: 78, height: 82, borderRadius: 12, backgroundColor: C.background || '#FFFFFF', justifyContent: 'center', alignItems: 'center' }}>
+                      <Text style={{ fontSize: 28 }}>👕</Text>
+                    </View>
+                  )}
+                  <View style={{ flex: 1, marginLeft: 12 }}>
+                    <Text style={s.cartName} numberOfLines={2}>{item.name}</Text>
+                    <Text style={[s.cartPrice, { marginTop: 5 }]}>{money(item.price)}</Text>
+                    <Text style={s.hint}>{item.category || 'Article'}</Text>
+                    <TouchableOpacity style={[s.editBtn, { borderRadius: 9, alignSelf: 'flex-start', marginTop: 7 }]} onPress={() => startEditing(item)}>
+                      <Text style={s.editBtnText}>✎ Modifier</Text>
+                    </TouchableOpacity>
+                  </View>
+                </FadeInView>
+              );
+            })
+          )}
+        </>
+      )}
+    </ScrollView>
+  </KeyboardAvoidingView>
+)}
+
+{/* ================= DETAILS ARTICLE ================= */}
+{page === 'Details' && (
+  <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={{ paddingBottom: 30 }}>
+    {!selectedProduct ? (
+      <View style={s.centered}>
+        <Text style={s.empty}>Aucun article sélectionné.</Text>
+        <ScaleButton style={s.primaryButton} onPress={() => setPage('Boutique')}>
+          <Text style={s.primaryButtonText}>Retour à la boutique</Text>
+        </ScaleButton>
+      </View>
+    ) : (
+      <>
+        <TouchableOpacity style={[s.backRow, { marginVertical: 12 }]} onPress={() => setPage('Boutique')}>
+          <Text style={s.backText}>← Retour à la boutique</Text>
+        </TouchableOpacity>
+
+        <FadeInView>
+          <View style={[s.detailHero, { borderRadius: 22, overflow: 'hidden' }]}>
+            {(selectedProduct.images?.length ? selectedProduct.images : selectedProduct.image_url ? [selectedProduct.image_url] : [])[photoIndex] ? (
+              <Image source={{ uri: (selectedProduct.images?.length ? selectedProduct.images : [selectedProduct.image_url])[photoIndex] }} style={s.detailPhoto} resizeMode="cover" />
+            ) : (
+              <Text style={s.detailEmoji}>{selectedProduct.emoji || '👕'}</Text>
+            )}
+          </View>
+        </FadeInView>
+
+        {((selectedProduct.images?.length ? selectedProduct.images : selectedProduct.image_url ? [selectedProduct.image_url] : []).length > 1) && (
+          <>
+            <View style={s.galleryControls}>
+              <TouchableOpacity style={s.galleryBtn} onPress={() => {
+                const imgs = selectedProduct.images?.length ? selectedProduct.images : [selectedProduct.image_url];
+                setPhotoIndex((photoIndex - 1 + imgs.length) % imgs.length);
+              }}>
+                <Text style={s.galleryBtnText}>‹</Text>
+              </TouchableOpacity>
+              <Text style={s.galleryCounter}>{photoIndex + 1} / {(selectedProduct.images?.length ? selectedProduct.images : [selectedProduct.image_url]).length}</Text>
+              <TouchableOpacity style={s.galleryBtn} onPress={() => {
+                const imgs = selectedProduct.images?.length ? selectedProduct.images : [selectedProduct.image_url];
+                setPhotoIndex((photoIndex + 1) % imgs.length);
+              }}>
+                <Text style={s.galleryBtnText}>›</Text>
+              </TouchableOpacity>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              {(selectedProduct.images?.length ? selectedProduct.images : [selectedProduct.image_url]).map((uri, index) => (
+                <TouchableOpacity key={`${uri}-${index}`} onPress={() => setPhotoIndex(index)} style={[s.thumb, photoIndex === index && s.thumbActive]}>
+                  <Image source={{ uri }} style={s.thumbImg} />
+                </TouchableOpacity>
+              ))}
             </ScrollView>
-          </KeyboardAvoidingView>
+          </>
         )}
 
-        {/* ESPACE VENDEUR */}
-        {page === 'Vendeur' && (
-          <KeyboardAvoidingView
-            style={{ flex: 1 }}
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
-          >
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              keyboardDismissMode="none"
-              contentContainerStyle={{ paddingBottom: 60 }}
-            >
-              <Text style={s.pageTitle}>Espace vendeur</Text>
+        <View style={[s.detailCard, { borderRadius: 22, padding: 20, marginTop: 15 }]}>
+          <Text style={s.detailCategory}>{selectedProduct.category}</Text>
+          <Text style={[s.detailName, { fontSize: 23 }]}>{selectedProduct.name}</Text>
+          <Text style={[s.detailPrice, { fontSize: 22 }]}>{money(selectedProduct.price)}</Text>
+          <View style={s.divider} />
+          <Text style={s.detailLabel}>Vendeur</Text>
+          <Text style={s.detailDesc}>{selectedProduct.seller_name || 'Vendeur RAS MARKET'}</Text>
+          <ScaleButton style={[s.outlineButton, { borderRadius: 12 }]} onPress={() => openSellerShop(selectedProduct)}>
+            <Text style={s.outlineButtonText}>🏪 Voir la boutique du vendeur</Text>
+          </ScaleButton>
+          <View style={s.divider} />
+          <Text style={s.detailLabel}>Description</Text>
+          <Text style={[s.detailDesc, { lineHeight: 23 }]}>{selectedProduct.description?.trim() ? selectedProduct.description : 'Aucune description disponible.'}</Text>
+          <ScaleButton style={[s.primaryButton, { borderRadius: 14, marginTop: 18 }]} onPress={() => addToCart(selectedProduct)}>
+            <Text style={s.primaryButtonText}>🛒 Ajouter au panier</Text>
+          </ScaleButton>
+        </View>
+      </>
+    )}
+  </ScrollView>
+)}
+
+{/* ================= BOUTIQUE INDIVIDUELLE VENDEUR ================= */}
+{page === 'SellerShop' && (
+  <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={{ paddingBottom: 30 }}>
+    <TouchableOpacity style={[s.backRow, { marginVertical: 12 }]} onPress={() => selectedProduct ? setPage('Details') : setPage('Boutique')}>
+      <Text style={s.backText}>← Retour</Text>
+    </TouchableOpacity>
+
+    {!selectedSeller ? (
+      <View style={s.centered}>
+        <Text style={s.empty}>Boutique introuvable.</Text>
+        <ScaleButton style={s.primaryButton} onPress={() => setPage('Boutique')}>
+          <Text style={s.primaryButtonText}>Retour à la boutique</Text>
+        </ScaleButton>
+      </View>
+    ) : (
+      <>
+        <View style={[s.shopBanner, { borderRadius: 23, padding: 22 }]}>
+          <View style={[s.shopAvatar, { borderRadius: 22 }]}>
+            <Text style={{ fontSize: 42 }}>🏪</Text>
+          </View>
+          <Text style={[s.shopName, { marginTop: 12 }]}>{selectedSeller.name}</Text>
+          <Text style={s.shopSubtitle}>Boutique vendeuse sur RAS MARKET</Text>
+          <View style={[s.roleBadge, { backgroundColor: C.light, marginTop: 12 }]}>
+            <Text style={s.roleBadgeText}>✓ Vendeur RAS MARKET</Text>
+          </View>
+        </View>
+
+        <View style={[s.shopStats, { borderRadius: 18, padding: 16, marginVertical: 15 }]}>
+          <View>
+            <Text style={s.shopStatValue}>{sellerShopProducts.length}</Text>
+            <Text style={s.shopStatLabel}>Articles</Text>
+          </View>
+          <View>
+            <Text style={s.shopStatValue}>{sellerReviews.length > 0 ? `★ ${averageSellerRating}` : '—'}</Text>
+            <Text style={s.shopStatLabel}>{sellerReviews.length} avis</Text>
+          </View>
+          <View>
+            <Text style={s.shopStatValue}>—</Text>
+            <Text style={s.shopStatLabel}>Vues</Text>
+          </View>
+        </View>
+
+        <ScaleButton style={[s.whatsappBtn, { borderRadius: 14 }]} onPress={contactSellerWhatsApp}>
+          <Text style={s.whatsappBtnText}>🟢 Contacter ce vendeur sur WhatsApp</Text>
+        </ScaleButton>
+
+        <View style={[s.shopTabs, { borderRadius: 14, padding: 4, marginVertical: 18 }]}>
+          {['Produits', 'Avis', 'À propos'].map(tab => (
+            <TouchableOpacity key={tab} style={[s.shopTab, sellerShopTab === tab && s.shopTabActive, { borderRadius: 10 }]} onPress={() => setSellerShopTab(tab)}>
+              <Text style={[s.shopTabText, sellerShopTab === tab && s.shopTabTextActive]}>{tab}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {sellerShopTab === 'Produits' && (
+          <>
+            <Text style={s.sectionTitle}>Les articles de cette boutique</Text>
+            {sellerShopProducts.length > 0 ? (
+              <View style={s.grid}>
+                {sellerShopProducts.map((item, index) => {
+                  const cover = item.images?.[0] || item.image_url;
+                  return (
+                    <FadeInView key={item.id} delay={index * 40} style={[s.card, { borderRadius: 17, padding: 9 }]}>
+                      <TouchableOpacity activeOpacity={0.9} onPress={() => openProductDetails(item)}>
+                        <View style={[s.cardImageWrap, { borderRadius: 13, overflow: 'hidden' }]}>
+                          {cover ? <Image source={{ uri: cover }} style={s.cardImage} resizeMode="cover" /> : <Text style={s.cardEmoji}>{item.emoji || '👕'}</Text>}
+                        </View>
+                        <Text style={s.cardName} numberOfLines={2}>{item.name}</Text>
+                        <Text style={s.cardPrice}>{money(item.price)}</Text>
+                        <Text style={s.cardLink}>Voir les détails →</Text>
+                      </TouchableOpacity>
+                      <ScaleButton style={[s.cardAdd, { borderRadius: 10 }]} onPress={() => addToCart(item)}>
+                        <Text style={s.cardAddText}>Ajouter</Text>
+                      </ScaleButton>
+                    </FadeInView>
+                  );
+                })}
+              </View>
+            ) : (
+              <Text style={s.empty}>Ce vendeur n'a pas encore publié d'article.</Text>
+            )}
+          </>
+        )}
+
+        {sellerShopTab === 'Avis' && (
+          <View>
+            <View style={[s.infoCard, { borderRadius: 17, padding: 17 }]}>
+              <Text style={s.infoTitle}>⭐ Avis des clients</Text>
+              <Text style={s.infoText}>{sellerReviews.length > 0 ? `Note moyenne : ${averageSellerRating}/5 (${sellerReviews.length} avis)` : 'Cette boutique n’a pas encore reçu d’avis.'}</Text>
+            </View>
+
+            <View style={[s.infoCard, { borderRadius: 17, padding: 17 }]}>
+              <Text style={s.infoTitle}>{mySellerReview ? 'Modifier mon avis' : 'Donner mon avis'}</Text>
 
               {!user ? (
-                <View style={s.centered}>
-                  <Text style={s.empty}>Connecte-toi avec un compte vendeur pour publier.</Text>
-                  <ScaleButton
-                    style={s.primaryButton}
-                    onPress={() => {
-                      setIsSignup(true);
-                      setPage('Compte');
-                    }}
-                  >
-                    <Text style={s.primaryButtonText}>Créer un compte</Text>
+                <>
+                  <Text style={s.infoText}>Connecte-toi à ton compte client pour noter ce vendeur.</Text>
+                  <ScaleButton style={s.primaryButton} onPress={() => setPage('Compte')}>
+                    <Text style={s.primaryButtonText}>Se connecter</Text>
                   </ScaleButton>
-                </View>
-              ) : userRole !== 'seller' && userRole !== 'admin' ? (
-                <View style={s.centered}>
-                  <Text style={s.empty}>
-                    Ton compte n’est pas un compte vendeur.{'\n'}
-                    Contacte l’administrateur pour activer le rôle vendeur.
-                  </Text>
-                </View>
+                </>
+              ) : userRole !== 'client' ? (
+                <Text style={s.infoText}>Seuls les comptes clients peuvent laisser un avis.</Text>
+              ) : String(selectedSeller.id) === String(user.id) ? (
+                <Text style={s.infoText}>Tu ne peux pas noter ta propre boutique.</Text>
               ) : (
                 <>
-                  <View style={s.profileCard}>
-                    <Text style={{ fontSize: 34 }}>🏪</Text>
-                    <Text style={s.profileName}>Vends sur RAS MARKET</Text>
-                    <Text style={s.profileMeta}>
-                      Publie et gère tes vêtements & accessoires.
-                    </Text>
-                    <Text style={s.profileMeta}>
-                      Tes commandes arriveront directement sur ton WhatsApp.
-                    </Text>
-                  </View>
-
-                  <Text style={s.sectionTitle}>
-                    {editingProduct ? 'Modifier un article' : 'Nouvel article'}
-                  </Text>
-
-                  <TextInput
-                    style={s.input}
-                    placeholder="Nom de l'article"
-                    placeholderTextColor={C.muted}
-                    value={productName}
-                    onChangeText={setProductName}
-                    returnKeyType="next"
-                    blurOnSubmit={false}
-                  />
-                  <TextInput
-                    style={s.input}
-                    placeholder="Prix en FCFA"
-                    placeholderTextColor={C.muted}
-                    keyboardType="numeric"
-                    value={productPrice}
-                    onChangeText={setProductPrice}
-                    returnKeyType="next"
-                    blurOnSubmit={false}
-                  />
-
-                  <Text style={s.fieldLabel}>Catégorie</Text>
-                  <View style={s.roleRow}>
-                    {['Vêtements', 'Accessoires'].map((c) => (
-                      <TouchableOpacity
-                        key={c}
-                        style={[s.roleBtn, productCategory === c && s.roleBtnActive]}
-                        onPress={() => setProductCategory(c)}
-                      >
-                        <Text
-                          style={[
-                            s.roleBtnText,
-                            productCategory === c && s.roleBtnTextActive,
-                          ]}
-                        >
-                          {c}
-                        </Text>
+                  <Text style={s.infoText}>Choisis une note sur 5 étoiles :</Text>
+                  <View style={{ flexDirection: 'row', marginVertical: 12 }}>
+                    {[1, 2, 3, 4, 5].map(star => (
+                      <TouchableOpacity key={star} onPress={() => setReviewRating(star)} style={{ paddingHorizontal: 5 }}>
+                        <Text style={{ fontSize: 34, color: star <= reviewRating ? '#F5B301' : C.muted }}>★</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
-
-                  <Text style={s.fieldLabel}>Description</Text>
-                  <TextInput
-                    style={[s.input, s.textArea]}
-                    placeholder="Matière, taille, couleur, modèle..."
-                    placeholderTextColor={C.muted}
-                    value={productDescription}
-                    onChangeText={setProductDescription}
-                    multiline
-                    textAlignVertical="top"
-                    blurOnSubmit={false}
-                  />
-
-                  <Text style={s.fieldLabel}>Photos (max 8)</Text>
-                  {existingImages.length > 0 && (
-                    <>
-                      <Text style={s.hint}>Photos déjà enregistrées</Text>
-                      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                        {existingImages.map((uri, index) => (
-                          <Image key={`${uri}-${index}`} source={{ uri }} style={s.sellerThumb} />
-                        ))}
-                      </ScrollView>
-                    </>
-                  )}
-                  {productImages.length > 0 && (
-                    <>
-                      <Text style={s.hint}>Nouvelles photos sélectionnées</Text>
-                      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                        {productImages.map((photo, index) => (
-                          <Image
-                            key={`${photo.uri}-${index}`}
-                            source={{ uri: photo.uri }}
-                            style={s.sellerThumb}
-                          />
-                        ))}
-                      </ScrollView>
-                    </>
-                  )}
-
-                  <TouchableOpacity style={s.outlineButton} onPress={chooseProductImages}>
-                    <Text style={s.outlineButtonText}>📷 Sélectionner des photos</Text>
-                  </TouchableOpacity>
-
-                  <ScaleButton
-                    style={[s.primaryButton, uploading && { opacity: 0.65 }]}
-                    onPress={addProduct}
-                    disabled={uploading}
-                  >
-                    {uploading ? (
-                      <ActivityIndicator color={isDark ? '#1A1612' : '#FFF'} />
-                    ) : (
-                      <Text style={s.primaryButtonText}>
-                        {editingProduct ? 'Enregistrer' : 'Publier l’article'}
-                      </Text>
+                  <TextInput style={[s.input, s.textArea, { borderRadius: 13 }]} placeholder="Écris ton commentaire (facultatif)..." placeholderTextColor={C.muted} value={reviewComment} onChangeText={setReviewComment} multiline maxLength={1000} textAlignVertical="top" blurOnSubmit={false} />
+                  <Text style={s.hint}>{reviewComment.length}/1000 caractères</Text>
+                  <ScaleButton style={[s.primaryButton, { borderRadius: 13 }, reviewSubmitting && { opacity: 0.65 }]} onPress={submitSellerReview} disabled={reviewSubmitting}>
+                    {reviewSubmitting ? <ActivityIndicator color={isDark ? '#1A1612' : '#FFF'} /> : (
+                      <Text style={s.primaryButtonText}>{mySellerReview ? 'Mettre à jour mon avis' : 'Publier mon avis'}</Text>
                     )}
                   </ScaleButton>
-
-                  {editingProduct && (
-                    <TouchableOpacity style={s.outlineButton} onPress={cancelEditing}>
-                      <Text style={s.outlineButtonText}>Annuler</Text>
-                    </TouchableOpacity>
-                  )}
-
-                  {productStatus !== '' && <Text style={s.status}>{productStatus}</Text>}
-
-                  <Text style={s.sectionTitle}>Mes articles</Text>
-                  {myProducts.map((item) => (
-                    <View key={item.id} style={s.myProductRow}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={s.cartName}>{item.name}</Text>
-                        <Text style={s.cartPrice}>{money(item.price)}</Text>
-                      </View>
-                      <TouchableOpacity style={s.editBtn} onPress={() => startEditing(item)}>
-                        <Text style={s.editBtnText}>Modifier</Text>
-                      </TouchableOpacity>
-                    </View>
-                  ))}
-                  {myProducts.length === 0 && (
-                    <Text style={s.empty}>Tu n’as pas encore publié d’article.</Text>
-                  )}
+                  {mySellerReview && <Text style={s.hint}>Tu as déjà donné ton avis. Tu peux le modifier ici.</Text>}
                 </>
               )}
-            </ScrollView>
-          </KeyboardAvoidingView>
-        )}
+            </View>
 
-        {/* DETAILS DE L'ARTICLE */}
-        {page === 'Details' && (
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="none"
-            contentContainerStyle={{ paddingBottom: 20 }}
-          >
-            {!selectedProduct ? (
-              <View style={s.centered}>
-                <Text style={s.empty}>Aucun article sélectionné.</Text>
-                <ScaleButton style={s.primaryButton} onPress={() => setPage('Boutique')}>
-                  <Text style={s.primaryButtonText}>Retour à la boutique</Text>
-                </ScaleButton>
+            <Text style={s.sectionTitle}>Tous les avis</Text>
+            {reviewsLoading ? (
+              <View style={{ padding: 20, alignItems: 'center' }}>
+                <ActivityIndicator size="large" color={C.brown} />
+                <Text style={s.hint}>Chargement des avis...</Text>
               </View>
+            ) : sellerReviews.length === 0 ? (
+              <Text style={s.empty}>Aucun avis pour le moment. Sois le premier à donner ton avis !</Text>
             ) : (
-              <>
-                <TouchableOpacity style={s.backRow} onPress={() => setPage('Boutique')}>
-                  <Text style={s.backText}>← Retour</Text>
-                </TouchableOpacity>
-
-                <FadeInView>
-                  <View style={s.detailHero}>
-                    {(selectedProduct.images?.length
-                      ? selectedProduct.images
-                      : selectedProduct.image_url
-                        ? [selectedProduct.image_url]
-                        : [])[photoIndex] ? (
-                      <Image
-                        source={{
-                          uri: (selectedProduct.images?.length
-                            ? selectedProduct.images
-                            : [selectedProduct.image_url])[photoIndex],
-                        }}
-                        style={s.detailPhoto}
-                        resizeMode="cover"
-                      />
-                    ) : (
-                      <Text style={s.detailEmoji}>{selectedProduct.emoji || '👕'}</Text>
-                    )}
-                  </View>
-                </FadeInView>
-
-                {((selectedProduct.images?.length
-                  ? selectedProduct.images
-                  : selectedProduct.image_url
-                    ? [selectedProduct.image_url]
-                    : []).length > 1) && (
-                  <>
-                    <View style={s.galleryControls}>
-                      <TouchableOpacity
-                        style={s.galleryBtn}
-                        onPress={() => {
-                          const imgs = selectedProduct.images?.length
-                            ? selectedProduct.images
-                            : [selectedProduct.image_url];
-                          setPhotoIndex((photoIndex - 1 + imgs.length) % imgs.length);
-                        }}
-                      >
-                        <Text style={s.galleryBtnText}>‹</Text>
-                      </TouchableOpacity>
-                      <Text style={s.galleryCounter}>
-                        {photoIndex + 1} /{' '}
-                        {(selectedProduct.images?.length
-                          ? selectedProduct.images
-                          : [selectedProduct.image_url]).length}
-                      </Text>
-                      <TouchableOpacity
-                        style={s.galleryBtn}
-                        onPress={() => {
-                          const imgs = selectedProduct.images?.length
-                            ? selectedProduct.images
-                            : [selectedProduct.image_url];
-                          setPhotoIndex((photoIndex + 1) % imgs.length);
-                        }}
-                      >
-                        <Text style={s.galleryBtnText}>›</Text>
-                      </TouchableOpacity>
-                    </View>
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                      {(selectedProduct.images?.length
-                        ? selectedProduct.images
-                        : [selectedProduct.image_url]
-                      ).map((uri, index) => (
-                        <TouchableOpacity
-                          key={`${uri}-${index}`}
-                          onPress={() => setPhotoIndex(index)}
-                          style={[s.thumb, photoIndex === index && s.thumbActive]}
-                        >
-                          <Image source={{ uri }} style={s.thumbImg} />
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  </>
-                )}
-
-                <View style={s.detailCard}>
-                  <Text style={s.detailCategory}>{selectedProduct.category}</Text>
-                  <Text style={s.detailName}>{selectedProduct.name}</Text>
-                  <Text style={s.detailPrice}>{money(selectedProduct.price)}</Text>
-
-                  <View style={s.divider} />
-
-                  <Text style={s.detailLabel}>Vendeur</Text>
-                  <Text style={s.detailDesc}>
-                    {selectedProduct.seller_name || 'Vendeur RAS MARKET'}
+              sellerReviews.map(review => (
+                <View key={review.id} style={[s.infoCard, { borderRadius: 16, padding: 16 }]}>
+                  <Text style={s.infoTitle}>{review.client_name || 'Client RAS MARKET'}</Text>
+                  <Text style={{ color: '#F5B301', fontSize: 21, marginBottom: 8 }}>
+                    {'★'.repeat(Number(review.rating) || 0)}{'☆'.repeat(5 - (Number(review.rating) || 0))}
                   </Text>
-
-                  <ScaleButton
-                    style={s.outlineButton}
-                    onPress={() => openSellerShop(selectedProduct)}
-                  >
-                    <Text style={s.outlineButtonText}>🏪 Voir la boutique du vendeur</Text>
-                  </ScaleButton>
-
+                  {review.comment ? <Text style={s.infoText}>{review.comment}</Text> : <Text style={s.hint}>Aucun commentaire.</Text>}
                   <View style={s.divider} />
-
-                  <Text style={s.detailLabel}>Description</Text>
-                  <Text style={s.detailDesc}>
-                    {selectedProduct.description?.trim()
-                      ? selectedProduct.description
-                      : 'Aucune description disponible.'}
-                  </Text>
-
-                  <ScaleButton
-                    style={s.primaryButton}
-                    onPress={() => addToCart(selectedProduct)}
-                  >
-                    <Text style={s.primaryButtonText}>🛒 Ajouter au panier</Text>
-                  </ScaleButton>
+                  <Text style={s.hint}>{review.created_at ? new Date(review.created_at).toLocaleDateString('fr-FR') : ''}</Text>
                 </View>
-              </>
+              ))
             )}
-          </ScrollView>
+          </View>
         )}
 
-        {/* BOUTIQUE INDIVIDUELLE DU VENDEUR */}
-        {page === 'SellerShop' && (
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="none"
-            contentContainerStyle={{ paddingBottom: 30 }}
-          >
-            <TouchableOpacity
-              style={s.backRow}
-              onPress={() => {
-                if (selectedProduct) setPage('Details');
-                else setPage('Boutique');
-              }}
-            >
-              <Text style={s.backText}>← Retour</Text>
-            </TouchableOpacity>
-
-            {!selectedSeller ? (
-              <View style={s.centered}>
-                <Text style={s.empty}>Boutique introuvable.</Text>
-                <ScaleButton style={s.primaryButton} onPress={() => setPage('Boutique')}>
-                  <Text style={s.primaryButtonText}>Retour à la boutique</Text>
-                </ScaleButton>
-              </View>
-            ) : (
-              <>
-                {/* En-tête de la boutique */}
-                <View style={s.shopBanner}>
-                  <View style={s.shopAvatar}>
-                    <Text style={{ fontSize: 42 }}>🏪</Text>
-                  </View>
-                  <Text style={s.shopName}>{selectedSeller.name}</Text>
-                  <Text style={s.shopSubtitle}>Boutique vendeuse sur RAS MARKET</Text>
-                  <View style={[s.roleBadge, { backgroundColor: C.light }]}>
-                    <Text style={s.roleBadgeText}>Vendeur RAS MARKET</Text>
-                  </View>
-                </View>
-
-                {/* Statistiques de la boutique */}
-                <View style={s.shopStats}>
-                  <View>
-                    <Text style={s.shopStatValue}>{sellerShopProducts.length}</Text>
-                    <Text style={s.shopStatLabel}>Articles</Text>
-                  </View>
-                  <View>
-                    <Text style={s.shopStatValue}>
-                      {sellerReviews.length > 0 ? `★ ${averageSellerRating}` : '—'}
-                    </Text>
-                    <Text style={s.shopStatLabel}>
-                      {sellerReviews.length} avis
-                    </Text>
-                  </View>
-                  <View>
-                    <Text style={s.shopStatValue}>—</Text>
-                    <Text style={s.shopStatLabel}>Vues</Text>
-                  </View>
-                </View>
-
-                {/* Contact WhatsApp */}
-                <ScaleButton
-                  style={s.whatsappBtn}
-                  onPress={contactSellerWhatsApp}
-                >
-                  <Text style={s.whatsappBtnText}>🟢 Contacter ce vendeur sur WhatsApp</Text>
-                </ScaleButton>
-
-                {/* Onglets de la boutique */}
-                <View style={s.shopTabs}>
-                  {['Produits', 'Avis', 'À propos'].map((tab) => (
-                    <TouchableOpacity
-                      key={tab}
-                      style={[
-                        s.shopTab,
-                        sellerShopTab === tab && s.shopTabActive,
-                      ]}
-                      onPress={() => setSellerShopTab(tab)}
-                    >
-                      <Text
-                        style={[
-                          s.shopTabText,
-                          sellerShopTab === tab && s.shopTabTextActive,
-                        ]}
-                      >
-                        {tab}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-
-                {sellerShopTab === 'Produits' && (
-                  <>
-                    <Text style={s.sectionTitle}>Les articles de cette boutique</Text>
-                    {sellerShopProducts.length > 0 ? (
-                      <View style={s.grid}>
-                        {sellerShopProducts.map((item, index) => {
-                          const cover = item.images?.[0] || item.image_url;
-                          return (
-                            <FadeInView
-                              key={item.id}
-                              delay={index * 40}
-                              style={s.card}
-                            >
-                              <TouchableOpacity
-                                activeOpacity={0.9}
-                                onPress={() => openProductDetails(item)}
-                              >
-                                <View style={s.cardImageWrap}>
-                                  {cover ? (
-                                    <Image
-                                      source={{ uri: cover }}
-                                      style={s.cardImage}
-                                      resizeMode="cover"
-                                    />
-                                  ) : (
-                                    <Text style={s.cardEmoji}>{item.emoji || '👕'}</Text>
-                                  )}
-                                </View>
-                                <Text style={s.cardName} numberOfLines={2}>
-                                  {item.name}
-                                </Text>
-                                <Text style={s.cardPrice}>{money(item.price)}</Text>
-                                <Text style={s.cardLink}>Voir les détails →</Text>
-                              </TouchableOpacity>
-                              <ScaleButton
-                                style={s.cardAdd}
-                                onPress={() => addToCart(item)}
-                              >
-                                <Text style={s.cardAddText}>Ajouter</Text>
-                              </ScaleButton>
-                            </FadeInView>
-                          );
-                        })}
-                      </View>
-                    ) : (
-                      <Text style={s.empty}>
-                        Ce vendeur n'a pas encore publié d'article.
-                      </Text>
-                    )}
-                  </>
-                )}
-
-                {/* ONGLET AVIS : NOTATION ET COMMENTAIRES */}
-                {sellerShopTab === 'Avis' && (
-                  <View>
-                    <View style={s.infoCard}>
-                      <Text style={s.infoTitle}>⭐ Avis des clients</Text>
-                      <Text style={s.infoText}>
-                        {sellerReviews.length > 0
-                          ? `Note moyenne : ${averageSellerRating}/5 (${sellerReviews.length} avis)`
-                          : 'Cette boutique n’a pas encore reçu d’avis.'}
-                      </Text>
-                    </View>
-
-                    {/* Formulaire pour donner ou modifier un avis */}
-                    <View style={s.infoCard}>
-                      <Text style={s.infoTitle}>
-                        {mySellerReview ? 'Modifier mon avis' : 'Donner mon avis'}
-                      </Text>
-
-                      {!user ? (
-                        <>
-                          <Text style={s.infoText}>
-                            Connecte-toi à ton compte client pour noter ce vendeur.
-                          </Text>
-                          <ScaleButton
-                            style={s.primaryButton}
-                            onPress={() => setPage('Compte')}
-                          >
-                            <Text style={s.primaryButtonText}>Se connecter</Text>
-                          </ScaleButton>
-                        </>
-                      ) : userRole !== 'client' ? (
-                        <Text style={s.infoText}>
-                          Seuls les comptes clients peuvent laisser un avis.
-                        </Text>
-                      ) : String(selectedSeller.id) === String(user.id) ? (
-                        <Text style={s.infoText}>
-                          Tu ne peux pas noter ta propre boutique.
-                        </Text>
-                      ) : (
-                        <>
-                          <Text style={s.infoText}>
-                            Choisis une note sur 5 étoiles :
-                          </Text>
-
-                          <View style={{ flexDirection: 'row', marginVertical: 12 }}>
-                            {[1, 2, 3, 4, 5].map((star) => (
-                              <TouchableOpacity
-                                key={star}
-                                onPress={() => setReviewRating(star)}
-                                style={{ paddingHorizontal: 5 }}
-                              >
-                                <Text
-                                  style={{
-                                    fontSize: 34,
-                                    color: star <= reviewRating ? '#F5B301' : C.muted,
-                                  }}
-                                >
-                                  ★
-                                </Text>
-                              </TouchableOpacity>
-                            ))}
-                          </View>
-
-                          <TextInput
-                            style={[s.input, s.textArea]}
-                            placeholder="Écris ton commentaire (facultatif)..."
-                            placeholderTextColor={C.muted}
-                            value={reviewComment}
-                            onChangeText={setReviewComment}
-                            multiline
-                            maxLength={1000}
-                            textAlignVertical="top"
-                            blurOnSubmit={false}
-                          />
-
-                          <Text style={s.hint}>
-                            {reviewComment.length}/1000 caractères
-                          </Text>
-
-                          <ScaleButton
-                            style={[
-                              s.primaryButton,
-                              reviewSubmitting && { opacity: 0.65 },
-                            ]}
-                            onPress={submitSellerReview}
-                            disabled={reviewSubmitting}
-                          >
-                            {reviewSubmitting ? (
-                              <ActivityIndicator color={isDark ? '#1A1612' : '#FFF'} />
-                            ) : (
-                              <Text style={s.primaryButtonText}>
-                                {mySellerReview ? 'Mettre à jour mon avis' : 'Publier mon avis'}
-                              </Text>
-                            )}
-                          </ScaleButton>
-
-                          {mySellerReview && (
-                            <Text style={s.hint}>
-                              Tu as déjà donné ton avis. Tu peux le modifier ici.
-                            </Text>
-                          )}
-                        </>
-                      )}
-                    </View>
-
-                    {/* Liste des avis enregistrés */}
-                    <Text style={s.sectionTitle}>Tous les avis</Text>
-
-                    {reviewsLoading ? (
-                      <View style={{ padding: 20, alignItems: 'center' }}>
-                        <ActivityIndicator size="large" color={C.brown} />
-                        <Text style={s.hint}>Chargement des avis...</Text>
-                      </View>
-                    ) : sellerReviews.length === 0 ? (
-                      <Text style={s.empty}>
-                        Aucun avis pour le moment. Sois le premier à donner ton avis !
-                      </Text>
-                    ) : (
-                      sellerReviews.map((review) => (
-                        <View key={review.id} style={s.infoCard}>
-                          <Text style={s.infoTitle}>
-                            {review.client_name || 'Client RAS MARKET'}
-                          </Text>
-
-                          <Text
-                            style={{
-                              color: '#F5B301',
-                              fontSize: 21,
-                              marginBottom: 8,
-                            }}
-                          >
-                            {'★'.repeat(Number(review.rating) || 0)}
-                            {'☆'.repeat(5 - (Number(review.rating) || 0))}
-                          </Text>
-
-                          {review.comment ? (
-                            <Text style={s.infoText}>{review.comment}</Text>
-                          ) : (
-                            <Text style={s.hint}>Aucun commentaire.</Text>
-                          )}
-
-                          <View style={s.divider} />
-
-                          <Text style={s.hint}>
-                            {review.created_at
-                              ? new Date(review.created_at).toLocaleDateString('fr-FR')
-                              : ''}
-                          </Text>
-                        </View>
-                      ))
-                    )}
-                  </View>
-                )}
-
-                {sellerShopTab === 'À propos' && (
-                  <View style={s.infoCard}>
-                    <Text style={s.infoTitle}>À propos du vendeur</Text>
-                    <Text style={s.infoText}>
-                      {selectedSeller.name} propose ses articles sur RAS MARKET.
-                    </Text>
-                    <Text style={s.infoText}>
-                      Contact : {selectedSeller.phone || 'Numéro non renseigné'}
-                    </Text>
-                    <Text style={s.infoText}>
-                      Nombre d'articles publiés : {sellerShopProducts.length}
-                    </Text>
-                  </View>
-                )}
-              </>
-            )}
-          </ScrollView>
+        {sellerShopTab === 'À propos' && (
+          <View style={[s.infoCard, { borderRadius: 18, padding: 18 }]}>
+            <Text style={s.infoTitle}>À propos du vendeur</Text>
+            <Text style={s.infoText}>{selectedSeller.name} propose ses articles sur RAS MARKET.</Text>
+            <Text style={s.infoText}>Contact : {selectedSeller.phone || 'Numéro non renseigné'}</Text>
+            <Text style={s.infoText}>Nombre d'articles publiés : {sellerShopProducts.length}</Text>
+          </View>
         )}
-      </View>
+      </>
+    )}
+  </ScrollView>
+)}
 
-     {/* BARRE DE NAVIGATION */}
-<View style={[s.tabBar, { paddingVertical: 4 }]}>
+{/* ================= BARRE DE NAVIGATION ================= */}
+<View style={[s.tabBar, { paddingTop: 8, paddingBottom: 6 }]}>
   {[
     ['Accueil', '🏠'],
     ['Boutique', '🛍️'],
@@ -1980,22 +1712,27 @@ export default function App() {
   ].map(([name, emoji]) => (
     <TouchableOpacity
       key={name}
-      style={[s.tabItem, { paddingVertical: 2 }]}
+      style={[s.tabItem, { paddingVertical: 5 }]}
       onPress={() => setPage(name)}
-      activeOpacity={0.8}
+      activeOpacity={0.75}
     >
-      <Text style={{ fontSize: 15 }}>{emoji}</Text>
-      <Text
-        style={[
-          s.tabLabel,
-          { fontSize: 9 },
-          page === name && s.tabLabelActive,
-        ]}
-      >
+      <View style={{
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 38,
+        height: 29,
+        borderRadius: 12,
+        backgroundColor: page === name ? C.light : 'transparent',
+      }}>
+        <Text style={{ fontSize: 17 }}>{emoji}</Text>
+      </View>
+      <Text style={[s.tabLabel, page === name && s.tabLabelActive, { fontSize: 9, marginTop: 3 }]}>
         {name}
       </Text>
     </TouchableOpacity>
   ))}
+</View>
+
 </View>
 </SafeAreaView>
 );
