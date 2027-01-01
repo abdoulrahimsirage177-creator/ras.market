@@ -1702,7 +1702,7 @@ export default function App() {
 )}
 
 {/* ================= BARRE DE NAVIGATION ================= */}
-<View style={[s.tabBar, { paddingTop: 8, paddingBottom: 6 }]}>
+<View style={[s.tabBar, { paddingTop: 3, paddingBottom: 2 }]}>
   {[
     ['Accueil', '🏠'],
     ['Boutique', '🛍️'],
@@ -1712,21 +1712,26 @@ export default function App() {
   ].map(([name, emoji]) => (
     <TouchableOpacity
       key={name}
-      style={[s.tabItem, { paddingVertical: 5 }]}
+      style={[s.tabItem, { paddingVertical: 2 }]}
       onPress={() => setPage(name)}
       activeOpacity={0.75}
     >
       <View style={{
         alignItems: 'center',
         justifyContent: 'center',
-        width: 38,
-        height: 29,
-        borderRadius: 12,
+        width: 30,
+        height: 23,
+        borderRadius: 8,
         backgroundColor: page === name ? C.light : 'transparent',
       }}>
-        <Text style={{ fontSize: 17 }}>{emoji}</Text>
+        <Text style={{ fontSize: 14 }}>{emoji}</Text>
       </View>
-      <Text style={[s.tabLabel, page === name && s.tabLabelActive, { fontSize: 9, marginTop: 3 }]}>
+
+      <Text style={[
+        s.tabLabel,
+        page === name && s.tabLabelActive,
+        { fontSize: 8, marginTop: 1 }
+      ]}>
         {name}
       </Text>
     </TouchableOpacity>
