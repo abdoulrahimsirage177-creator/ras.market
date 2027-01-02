@@ -286,7 +286,9 @@ function createStyles(C, isDark) {
     shopTabText: { color: C.muted, fontWeight: '700', fontSize: 12 },
     shopTabTextActive: { color: isDark ? '#1A1612' : '#FFFFFF' },
   });
-}function FadeInView({ children, delay = 0, style }) {
+}
+
+function FadeInView({ children, delay = 0, style }) {
   const opacity = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(18)).current;
   useEffect(() => {
@@ -327,7 +329,13 @@ export default function App() {
   const s = useMemo(() => createStyles(C, isDark), [isDark]);
 
   const [page, setPage] = useState('Accueil');
+
+  // Tous les articles : utilisés pour la gestion des vendeurs et de l'administration.
   const [products, setProducts] = useState([]);
+
+  // Articles visibles publiquement : uniquement ceux des vendeurs ayant un abonnement actif.
+  const [publicProducts, setPublicProducts] = useState([]);
+
   const [cart, setCart] = useState([]);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Tout');
@@ -360,9 +368,7 @@ export default function App() {
   const [reviewsLoading, setReviewsLoading] = useState(false);
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
-  const [reviewSubmitting, setReviewSubmitting] = useState(false);
-
-  // États du système d'abonnement vendeur
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);// États du système d'abonnement vendeur
   const [sellerSubscription, setSellerSubscription] = useState(null);
   const [latestPayment, setLatestPayment] = useState(null);
   const [subscriptionLoading, setSubscriptionLoading] = useState(false);
@@ -436,6 +442,7 @@ export default function App() {
     }
   }, [user?.id, userRole]);
 
+  // Chargement des articles et filtrage selon les abonnements actifs
   async function loadProducts() {
     const { data, error } = await supabase
       .from('products')
@@ -466,7 +473,35 @@ export default function App() {
         };
       });
 
+    // On conserve TOUS les articles pour les vendeurs et l'administration.
     setProducts(formatted);
+
+    // On demande à Supabase quels vendeurs possèdent un abonnement actif.
+    try {
+      const { data: activeSellers, error: activeSellersError } =
+        await supabase.rpc('get_active_seller_ids');
+
+      if (activeSellersError) {
+        throw activeSellersError;
+      }
+
+      const activeSellerIds = new Set(
+        (activeSellers || []).map((row) => String(row.seller_id))
+      );
+
+      // Seuls les articles des vendeurs actifs sont visibles publiquement.
+      const visibleProducts = formatted.filter((product) =>
+        activeSellerIds.has(String(product.seller_id))
+      );
+
+      setPublicProducts(visibleProducts);
+    } catch (error) {
+      // En cas d'erreur, aucun article n'est affiché publiquement.
+      setPublicProducts([]);
+      setNotice(
+        'Vérification des abonnements impossible : ' + error.message
+      );
+    }
   }
 
   // =====================================
@@ -677,10 +712,11 @@ export default function App() {
     openSellerShop(product);
   }
 
+  // La boutique publique affiche uniquement les articles des vendeurs actifs.
   const sellerShopProducts = useMemo(() => {
     if (!selectedSeller) return [];
 
-    return products.filter((product) => {
+    return publicProducts.filter((product) => {
       if (selectedSeller.id && product.seller_id) {
         return String(product.seller_id) === String(selectedSeller.id);
       }
@@ -694,7 +730,7 @@ export default function App() {
         product.seller_name === selectedSeller.name
       );
     });
-  }, [products, selectedSeller]);
+  }, [publicProducts, selectedSeller]);
 
   function contactSellerWhatsApp() {
     if (!selectedSeller?.phone) {
@@ -1128,8 +1164,7 @@ export default function App() {
   }
 
   // Modification d'un article : contrôle de l'abonnement avant ouverture
-  async function startEditing(product) {
-    if (userRole === 'seller') {
+  async function startEditing(product) {if (userRole === 'seller') {
       const allowed = await verifySellerSubscription();
       if (!allowed) return;
     }
@@ -1245,7 +1280,8 @@ export default function App() {
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
-  const filteredProducts = products.filter(
+  // Seuls les articles des vendeurs abonnés sont visibles dans la boutique publique.
+  const filteredProducts = publicProducts.filter(
     (p) =>
       p.name.toLowerCase().includes(search.toLowerCase()) &&
       (category === 'Tout' || p.category === category)
@@ -1260,6 +1296,7 @@ export default function App() {
     }, {})
   );
 
+  // Le vendeur conserve l'accès à tous ses propres articles, même si son abonnement expire.
   const myProducts = user ? products.filter((p) => p.seller_id === user.id) : [];
 
   const existingImages = editingProduct
@@ -1354,7 +1391,7 @@ export default function App() {
             </ScrollView>
             <Text style={s.sectionTitle}>Sélection du moment</Text>
             <View style={s.grid}>
-              {products.slice(0, 4).map((item, i) => {
+              {publicProducts.slice(0, 4).map((item, i) => {
                 const cover = item.images?.[0] || item.image_url;
                 return (
                   <FadeInView key={item.id} delay={i * 60} style={s.card}>
@@ -1377,7 +1414,7 @@ export default function App() {
                 );
               })}
             </View>
-            {products.length === 0 && (
+            {publicProducts.length === 0 && (
               <Text style={s.empty}>Les articles seront bientôt disponibles.</Text>
             )}
           </ScrollView>
@@ -2481,8 +2518,9 @@ export default function App() {
           </ScrollView>
         )}
       </View>
-{/* BARRE DE NAVIGATION */}
-<View style={s.tabBar}>
+
+     {/* BARRE DE NAVIGATION */}
+<View style={[s.tabBar, { paddingVertical: 3 }]}>
   {[
     ['Accueil', '🏠'],
     ['Boutique', '🛍️'],
@@ -2492,16 +2530,16 @@ export default function App() {
   ].map(([name, emoji]) => (
     <TouchableOpacity
       key={name}
-      style={s.tabItem}
+      style={[s.tabItem, { paddingVertical: 2 }]}
       onPress={() => setPage(name)}
       activeOpacity={0.8}
     >
-      <Text style={{ fontSize: 12 }}>{emoji}</Text>
+      <Text style={{ fontSize: 7 }}>{emoji}</Text>
       <Text
         style={[
           s.tabLabel,
-          { fontSize: 7 },
           page === name && s.tabLabelActive,
+          { fontSize: 9 },
         ]}
       >
         {name}
