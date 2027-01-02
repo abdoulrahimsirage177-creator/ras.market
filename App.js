@@ -2481,27 +2481,34 @@ export default function App() {
           </ScrollView>
         )}
       </View>
-
-      {/* BARRE DE NAVIGATION */}
-      <View style={s.tabBar}>
-        {[
-          ['Accueil', '🏠'],
-          ['Boutique', '🛍️'],
-          ['Panier', '🛒'],
-          ['Compte', '👤'],
-          ['Vendeur', '🏪'],
-        ].map(([name, emoji]) => (
-          <TouchableOpacity
-            key={name}
-            style={s.tabItem}
-            onPress={() => setPage(name)}
-            activeOpacity={0.8}
-          >
-            <Text style={{ fontSize: 20 }}>{emoji}</Text>
-            <Text style={[s.tabLabel, page === name && s.tabLabelActive]}>{name}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+{/* BARRE DE NAVIGATION */}
+<View style={s.tabBar}>
+  {[
+    ['Accueil', '🏠'],
+    ['Boutique', '🛍️'],
+    ['Panier', '🛒'],
+    ['Compte', '👤'],
+    ['Vendeur', '🏪'],
+  ].map(([name, emoji]) => (
+    <TouchableOpacity
+      key={name}
+      style={s.tabItem}
+      onPress={() => setPage(name)}
+      activeOpacity={0.8}
+    >
+      <Text style={{ fontSize: 12 }}>{emoji}</Text>
+      <Text
+        style={[
+          s.tabLabel,
+          { fontSize: 7 },
+          page === name && s.tabLabelActive,
+        ]}
+      >
+        {name}
+      </Text>
+    </TouchableOpacity>
+  ))}
+</View>
     </SafeAreaView>
   );
 }
